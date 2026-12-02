@@ -704,12 +704,13 @@ function flush(cb){
 function loadRoster(cb){if(!API_URL){if(cb)cb();return}S.rosterLoading=true;
   api({action:'roster'}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster;persist()}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
 function loadMine(u){if(!API_URL)return;api({action:'mine',cls:u.cls,name:u.name}).then(function(res){if(!res||!res.ok)return;
-  var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});S.mine[u.key]=res.results;
+  var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});res.results=cleanRes(res.results);S.mine[u.key]=res.results;
   res.results.forEach(function(r){if(r.mode!=='day')return;var k=r.v+'-'+r.d,pr=P.prog[k]||{best:0,pass:false,tries:0};pr.best=Math.max(pr.best,r.pct);if(r.pass)pr.pass=true;P.prog[k]=pr});
   persist();if(S.user&&S.user.key===u.key&&(S.view==='home'||S.view==='vol'))render()}).catch(function(){})}
 function who(){return store.mode==='academy'&&S.user?S.user:{name:store.name||'(no name)',cls:''}}
 
 /* ---------- helpers ---------- */
+function cleanRes(list){return (Array.isArray(list)?list:[]).map(function(r){r=r||{};var n=function(x){x=+x;return isFinite(x)?x:0};return {when:String(r.when||'').replace(/[^0-9 :\-]/g,'').slice(0,19),cls:String(r.cls||'').slice(0,40),name:String(r.name||'').slice(0,40),v:n(r.v),d:String(r.d==null?'':r.d).replace(/[^0-9A-Za-z\-\uAC00-\uD7A3]/g,'').slice(0,12),mode:MODE_NAME[r.mode]?r.mode:'day',score:n(r.score),total:n(r.total),pct:n(r.pct),pass:r.pass===null?null:!!r.pass,code:String(r.code||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12),xp:r.xp==null?null:n(r.xp),combo:n(r.combo)}})}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return (n<10?'0':'')+n}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -1141,7 +1142,7 @@ function vTeacher(){
     document.getElementById('pinF').onsubmit=function(e){e.preventDefault();
       if(!API_URL){if(pi.value===store.pin){S.tAuth=true;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>';return}
       po.innerHTML='<span class="muted">확인하는 중이에요…</span>';
-      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=res.results;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
+      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
       .catch(function(){po.innerHTML='<div class="fb no">서버에 연결하지 못했어요. 인터넷 연결을 확인하세요.</div>'})};
     return;
   }
@@ -1190,7 +1191,7 @@ function ttRes(tb){
   var all=[RES_HEAD].concat(rows.map(resRow));
   document.getElementById('xCsv').onclick=function(){dl('보카토리_시험결과_'+fileStamp()+'.csv',toCSV(all))};
   document.getElementById('xCopy').onclick=function(){copyText(toTSV(all),this)};
-  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=res.results;ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
+  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
   if(!API_URL)document.getElementById('xDel').onclick=function(){document.getElementById('delRow').innerHTML='<span style="color:var(--bad);font-weight:700">정말 지울까요? 되돌릴 수 없어요.</span><button class="btn small" style="background:var(--bad)" type="button" id="xDel2">지우기</button><button class="btn small ghost" type="button" id="xDelNo">취소</button>';
     document.getElementById('xDel2').onclick=function(){store.hist=[];persist();ttRes(tb)};document.getElementById('xDelNo').onclick=function(){ttRes(tb)}};
 }
