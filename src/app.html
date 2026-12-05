@@ -640,7 +640,7 @@ body.paper .lvl,body.paper .tabs,body.paper .top,body.paper .foot{display:none}
 <div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"></div><div class="brand-name" id="brandName"></div><button id="musicBtn" type="button" aria-pressed="true" title="Music on/off" aria-label="Music on/off"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
   <header class="top">
     <div class="brand">
-      <div class="eyebrow">VOCATORY WORD PROGRAM : VOCA 1–10</div>
+      <div class="eyebrow">VOCATORY WORD PROGRAM : VOCA 1–10 · SIGHT WORDS 6–10</div>
       <h1><em>VOCATORY</em> VOCA</h1>
       <small id="who">Learn the words, then take the test!</small>
     </div>
@@ -887,6 +887,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp
 function pad(n){return (n<10?'0':'')+n}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function vol(v){return DATA[v-1]}
+function ND(v){return vol(v).days.length}
+function vk(v){var V=vol(v);return V.sw?'SIGHT WORDS':'VOCA '+V.v}
+function vt(v){var V=vol(v);return V.sw?V.n:'VOCA '+V.v+' '+V.n}
+function vsh(v){var V=vol(v);return V.sw?'SW '+V.sw:'VOCA '+V.v}
+function vh(v){var V=DATA&&DATA[v-1];return V&&V.sw?V.n:v+'호'}
 function dayObj(v,d){return vol(v).days[d-1]}
 function W(v,d,i){var w=dayObj(v,d).w[i];return{v:v,d:d,i:i,key:v+'-'+d+'-'+i,word:w[0],cls:w[1],mean:w[2],def:w[3]}}
 function dayWords(v,d){return dayObj(v,d).w.map(function(_,i){return W(v,d,i)})}
@@ -938,13 +943,13 @@ function pickMeanOpts(it){
   var pool=[],seen={};seen[shortMean(it.mean)]=1;
   var same=dayWords(it.v,it.d).filter(function(x){return x.i!==it.i});
   var vv=vol(it.v),near=[];
-  for(var k=0;k<6;k++){var dd=Math.max(1,Math.min(32,it.d+(k<3?-k-1:k-2)));if(dd!==it.d)near=near.concat(dayWords(it.v,dd))}
+  for(var k=0;k<6;k++){var dd=Math.max(1,Math.min(ND(it.v),it.d+(k<3?-k-1:k-2)));if(dd!==it.d)near=near.concat(dayWords(it.v,dd))}
   [shuffle(same),shuffle(near)].forEach(function(arr){arr.forEach(function(x){var m=shortMean(x.mean);if(pool.length<3&&!seen[m]&&x.word!==it.word){seen[m]=1;pool.push(m)}})});
   return shuffle(pool.concat([shortMean(it.mean)]));
 }
 function pickWordOpts(it){
   var pool=[],seen={};seen[it.word.toLowerCase()]=1;
-  var cand=shuffle(dayWords(it.v,it.d)).concat(shuffle(dayWords(it.v,it.d<32?it.d+1:it.d-1)));
+  var cand=shuffle(dayWords(it.v,it.d)).concat(shuffle(dayWords(it.v,it.d<ND(it.v)?it.d+1:it.d-1)));
   cand.forEach(function(x){var k=x.word.toLowerCase();if(pool.length<3&&!seen[k]){seen[k]=1;pool.push(x.word)}});
   return shuffle(pool.concat([it.word]));
 }
@@ -1004,7 +1009,7 @@ function statsOf(rs){
   rs.forEach(function(r){s.xp+=xpOf(r);if(r.pass)s.pass++;if(r.pct===100&&r.total>=10)s.perfect++;s.maxCombo=Math.max(s.maxCombo,+r.combo||0);
     if(r.mode==='review')s.review++;if(r.mode==='range'&&r.pass)s.rangePass++;
     if(r.mode==='day'&&r.pass){s.days[r.v+'-'+r.d]=1;(s.vols[r.v]=s.vols[r.v]||{})[r.d]=1}});
-  s.dayPass=Object.keys(s.days).length;s.volDone=Object.keys(s.vols).filter(function(v){return Object.keys(s.vols[v]).length>=32}).length;
+  s.dayPass=Object.keys(s.days).length;s.volDone=Object.keys(s.vols).filter(function(v){return Object.keys(s.vols[v]).length>=ND(+v)}).length;
   s.streak=streakOf(rs);s.level=levelOf(s.xp);return s;
 }
 var BADGES=[
@@ -1021,7 +1026,7 @@ var BADGES=[
   ['day50','DAY 50','DAY 시험 50개 합격','D50',function(s){return s.dayPass>=50}],
   ['review5','복습왕','누적 복습 시험 5번','R5',function(s){return s.review>=5}],
   ['range','범위 정복','범위 시험 합격','RNG',function(s){return s.rangePass>=1}],
-  ['vol1','한 호 완주','한 호의 DAY 32개 모두 합격','호',function(s){return s.volDone>=1}],
+  ['vol1','한 호 완주','한 호의 DAY 전체 합격','호',function(s){return s.volDone>=1}],
   ['xp1000','1,000 XP','경험치 1,000 모으기','1K',function(s){return s.xp>=1000}],
   ['xp5000','5,000 XP','경험치 5,000 모으기','5K',function(s){return s.xp>=5000}]
 ];
@@ -1078,7 +1083,7 @@ function vHome(){
   h+='<div class="panel">'+playerCard(statsOf(myResults()))+'</div>';
   h+='<div class="vols">';
   DATA.forEach(function(V){var st=volStats(V.v);
-    h+='<button class="vol" type="button" data-vol="'+V.v+'"><span class="num">'+'VOCA '+V.v+' · '+(V.days[0].w.length)+'words × 32 DAY</span><b>'+esc(V.n)+'</b><span class="bar"><i style="width:'+(st.pass/32*100)+'%"></i></span><span class="muted">Passed '+st.pass+' / 32</span></button>'});
+    h+='<button class="vol" type="button" data-vol="'+V.v+'"><span class="num">'+vk(V.v)+' · '+V.days[0].w.length+' words × '+V.days.length+' DAY</span><b>'+esc(V.n)+'</b><span class="bar"><i style="width:'+(st.pass/V.days.length*100)+'%"></i></span><span class="muted">Passed '+st.pass+' / '+V.days.length+'</span></button>'});
   h+='</div>';
   app.innerHTML=h;bindPlayer();
   if(store.mode==='academy'){document.getElementById('logout').onclick=logout;return}
@@ -1099,23 +1104,23 @@ function vPick(){
 }
 
 function vVol(){
-  var V=vol(S.v);setCrumb('VOCA '+S.v+' '+V.n);
-  var h='<div class="panel"><span class="eyebrow">'+'VOCA '+S.v+'</span><h1>'+esc(V.n)+'</h1><p class="muted" style="margin:0">Tap a DAY to open its word list, cards, Target Sentences and tests. Green DAYs are passed.</p></div>';
+  var V=vol(S.v);setCrumb(vt(S.v));
+  var h='<div class="panel"><span class="eyebrow">'+vk(S.v)+'</span><h1>'+esc(V.n)+'</h1><p class="muted" style="margin:0">Tap a DAY to open its word list, cards, Target Sentences and tests. Green DAYs are passed.</p></div>';
   h+='<div class="days">';
   V.days.forEach(function(D){var r=U().prog[S.v+'-'+D.d];var cls=r?(r.pass?'pass':'tried'):'';
     h+='<button class="day '+cls+'" type="button" data-day="'+D.d+'"><span class="dn">'+pad(D.d)+'</span><span class="ds">'+(r?r.best+'%':'DAY')+'</span></button>'});
-  h+='</div><div class="panel"><h2>Ready for a test?</h2><p class="muted" style="margin:0">DAY, Review and Range tests are in the Test Center. Try a Range Test every 4 DAYs, and at DAY 16 and DAY 32.</p><div class="row"><button class="btn ghost" type="button" id="goRange">📝 Go to Test Center</button></div></div>';
+  h+='</div><div class="panel"><h2>Ready for a test?</h2><p class="muted" style="margin:0">DAY, Review and Range tests are in the Test Center. Try a Range Test every 4 DAYs and at the end of the book.</p><div class="row"><button class="btn ghost" type="button" id="goRange">📝 Go to Test Center</button></div></div>';
   app.innerHTML=h;
   document.getElementById('goRange').onclick=function(){go('test',{tv:S.v})};
 }
 
 function vRange(){
-  var V=vol(S.v);setCrumb('VOCA '+S.v+' '+V.n+' · Range Test');
-  var opt='';for(var i=1;i<=32;i++)opt+='<option value="'+i+'">DAY '+pad(i)+'</option>';
-  app.innerHTML='<div class="panel"><span class="eyebrow">'+'VOCA '+S.v+' '+esc(V.n)+'</span><h1>Range Test</h1>'+
+  var V=vol(S.v);setCrumb(vt(S.v)+' · Range Test');
+  var opt='';for(var i=1;i<=ND(S.v);i++)opt+='<option value="'+i+'">DAY '+pad(i)+'</option>';
+  app.innerHTML='<div class="panel"><span class="eyebrow">'+esc(vt(S.v))+'</span><h1>Range Test</h1>'+
   '<div class="row"><select id="rf" aria-label="From DAY">'+opt+'</select><span>to</span><select id="rt" aria-label="To DAY">'+opt+'</select></div>'+
   '<div class="row"><label for="rn">Questions</label><select id="rn"><option>20</option><option>30</option><option>50</option><option>100</option></select></div>'+
-  '<div class="row" style="gap:6px"><button class="btn small ghost" type="button" data-preset="1-4">DAY 1–4</button><button class="btn small ghost" type="button" data-preset="1-16">Mid 1–16</button><button class="btn small ghost" type="button" data-preset="17-32">17–32</button><button class="btn small ghost" type="button" data-preset="1-32">Final 1–32</button></div>'+
+  '<div class="row" style="gap:6px">'+(function(N){var m=Math.ceil(N/2);return '<button class="btn small ghost" type="button" data-preset="1-4">DAY 1–4</button><button class="btn small ghost" type="button" data-preset="1-'+m+'">Mid 1–'+m+'</button><button class="btn small ghost" type="button" data-preset="'+(m+1)+'-'+N+'">'+(m+1)+'–'+N+'</button><button class="btn small ghost" type="button" data-preset="1-'+N+'">Final 1–'+N+'</button>'})(ND(S.v))+'</div>'+
   '<p class="muted" style="margin:0">Mix: Word→Meaning 30%, Spelling 30%, Definition 20%, Sentence blank 20% · Pass 85%</p>'+
   '<div class="row"><button class="btn" type="button" id="rgo">Start test</button><button class="btn ghost" type="button" id="rback">Back</button></div></div>';
   var rf=document.getElementById('rf'),rt=document.getElementById('rt'),rn=document.getElementById('rn');
@@ -1133,12 +1138,12 @@ function vRange(){
 
 function vDay(){
   save('last',{v:S.v,d:S.d});
-  var V=vol(S.v),D=dayObj(S.v,S.d);setCrumb('VOCA '+S.v+' '+V.n+' · DAY '+pad(S.d));
+  var V=vol(S.v),D=dayObj(S.v,S.d);setCrumb(vt(S.v)+' · DAY '+pad(S.d));
   S.tab=S.tab||'list';
   var r=U().prog[S.v+'-'+S.d];
-  var h='<div class="panel" style="gap:8px"><div class="row" style="justify-content:space-between"><div><span class="eyebrow">'+'VOCA '+S.v+' '+esc(V.n)+'</span><h1>DAY '+pad(S.d)+'</h1></div>'+
+  var h='<div class="panel" style="gap:8px"><div class="row" style="justify-content:space-between"><div><span class="eyebrow">'+esc(vt(S.v))+'</span><h1>DAY '+pad(S.d)+'</h1></div>'+
   (r?'<span class="pill '+(r.pass?'ok':'no')+'">'+(r.pass?'PASSED':'RETRY')+' · Best '+r.best+'%</span>':'<span class="pill no" style="opacity:.7">Not tested</span>')+
-  '</div><div class="row"><button class="btn small ghost" type="button" id="prevD"'+(S.d<=1?' disabled':'')+'>◀ Prev DAY</button><button class="btn small ghost" type="button" id="nextD"'+(S.d>=32?' disabled':'')+'>Next DAY ▶</button></div></div>';
+  '</div><div class="row"><button class="btn small ghost" type="button" id="prevD"'+(S.d<=1?' disabled':'')+'>◀ Prev DAY</button><button class="btn small ghost" type="button" id="nextD"'+(S.d>=ND(S.v)?' disabled':'')+'>Next DAY ▶</button></div></div>';
   h+='<div class="tabs subtabs" role="tablist">'+[['list','📖 Words'],['card','🃏 Cards'],['sent','💬 Sentences'],['test','📝 Test']].map(function(t){return '<button class="tab'+(S.tab===t[0]?' on':'')+'" type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
   h+='<div id="tabBody"></div>';
   app.innerHTML=h;
@@ -1258,7 +1263,7 @@ function vResult(){
     (R.lvUp?'<div class="lvup" style="width:100%">LEVEL UP!<b>LV '+R.lvUp.lv+' · '+R.lvUp.tier+'</b></div>':'')+
     (R.newBadges&&R.newBadges.length?'<span class="eyebrow">새 배지</span><div class="newb">'+R.newBadges.map(function(b){return badgeHTML(b,true)}).join('')+'</div>':'')+
     '<div style="width:100%">'+playerCard(R.stats)+'</div></div>'}
-  h+='<div class="panel"><h2>Show your teacher</h2><dl class="cert"><dt>Name</dt><dd>'+esc(r.name)+'</dd><dt>Book</dt><dd>'+'VOCA '+r.v+' '+esc(vol(r.v).n)+' · '+dl+'</dd><dt>Test</dt><dd>'+MODE_NAME[r.mode]+'</dd><dt>Score</dt><dd>'+r.score+' / '+r.total+' ('+r.pct+'%)</dd><dt>Date</dt><dd>'+r.when+'</dd><dt>Check code</dt><dd class="code">'+r.code+'</dd></dl>'+
+  h+='<div class="panel"><h2>Show your teacher</h2><dl class="cert"><dt>Name</dt><dd>'+esc(r.name)+'</dd><dt>Book</dt><dd>'+esc(vt(r.v))+' · '+dl+'</dd><dt>Test</dt><dd>'+MODE_NAME[r.mode]+'</dd><dt>Score</dt><dd>'+r.score+' / '+r.total+' ('+r.pct+'%)</dd><dt>Date</dt><dd>'+r.when+'</dd><dt>Check code</dt><dd class="code">'+r.code+'</dd></dl>'+
   '<p class="muted" style="margin:0">이 화면을 캡처해서 보내거나 선생님께 직접 보여 주세요. 확인 코드로 점수가 바뀌지 않았는지 확인할 수 있어요.</p></div>';
   if(wrongs.length){h+='<div class="panel"><h2>틀린 단어 '+wrongs.length+'개</h2><div class="list">'+wrongs.map(function(a){return '<div class="li"><span class="w">'+esc(a.q.it.word)+spkBtn(a.q.it.word)+'</span><span class="m">'+esc(shortMean(a.q.it.mean))+'<br>My answer: '+esc(a.given)+'</span></div>'}).join('')+'</div><p class="muted" style="margin:0">틀린 단어는 오답노트에 자동으로 들어가요. 연속 2번 맞히면 빠져요.</p></div>'}
   h+='<div class="row">'+(wrongs.length?'<button class="btn" type="button" id="rRetry">Retry missed words</button>':'')+'<button class="btn ghost" type="button" id="rAgain">Take it again</button><button class="btn ghost" type="button" id="rBack">Back</button>'+(store.mode==='academy'?'<button class="btn ghost" type="button" id="rOut">Finish · Change student</button>':'')+'</div>';
@@ -1278,7 +1283,7 @@ function vWrong(){
   if(!keys.length)h+='<div class="panel"><p style="margin:0">No wrong words yet. Words you miss in tests will show up here.</p></div>';
   Object.keys(byVol).sort(function(a,b){return a-b}).forEach(function(v){
     var ks=byVol[v].sort(function(a,b){var x=a.split('-'),y=b.split('-');return x[1]-y[1]||x[2]-y[2]});
-    h+='<div class="panel"><div class="row" style="justify-content:space-between"><h2>'+'VOCA '+v+' '+esc(vol(+v).n)+' · '+ks.length+' words</h2><button class="btn small" type="button" data-wv="'+v+'">▶ Test these</button></div><div class="list">'+
+    h+='<div class="panel"><div class="row" style="justify-content:space-between"><h2>'+esc(vt(+v))+' · '+ks.length+' words</h2><button class="btn small" type="button" data-wv="'+v+'">▶ Test these</button></div><div class="list">'+
     ks.map(function(k){var a=k.split('-'),it=W(+a[0],+a[1],+a[2]);return '<div class="li"><span class="w">'+esc(it.word)+spkBtn(it.word)+'</span><span class="m">'+esc(shortMean(it.mean))+'</span><span class="pill no">DAY '+pad(it.d)+' · '+U().wrong[k].n+'×</span></div>'}).join('')+'</div></div>'});
   app.innerHTML=h;
   app.querySelectorAll('[data-wv]').forEach(function(b){b.onclick=function(){var v=+b.dataset.wv;
@@ -1292,7 +1297,7 @@ function vHist(){
   var h='<div class="panel"><span class="eyebrow">History</span><h1>My Tests</h1><p class="muted" style="margin:0">Only tests taken on this device are saved here. Newest first.</p></div>';
   if(!hs.length)h+='<div class="panel"><p style="margin:0">No tests yet.</p></div>';
   else h+='<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Book</th><th>Test</th><th>Score</th><th>Code</th></tr></thead><tbody>'+hs.map(function(r){
-    return '<tr><td class="no">'+r.when+'</td><td>'+'VOCA '+r.v+' · DAY '+esc(r.d)+'</td><td class="cls">'+MODE_NAME[r.mode]+'</td><td><b>'+r.score+'/'+r.total+'</b> '+(r.pass===null?'':'<span class="pill '+(r.pass?'ok':'no')+'">'+(r.pass?'PASS':'RETRY')+'</span>')+'</td><td class="no">'+r.code+'</td></tr>'}).join('')+'</tbody></table></div>';
+    return '<tr><td class="no">'+r.when+'</td><td>'+vsh(r.v)+' · DAY '+esc(r.d)+'</td><td class="cls">'+MODE_NAME[r.mode]+'</td><td><b>'+r.score+'/'+r.total+'</b> '+(r.pass===null?'':'<span class="pill '+(r.pass?'ok':'no')+'">'+(r.pass?'PASS':'RETRY')+'</span>')+'</td><td class="no">'+r.code+'</td></tr>'}).join('')+'</tbody></table></div>';
   app.innerHTML=h;
 }
 
@@ -1349,7 +1354,7 @@ function ttRes(tb){
   var h=filterBar()+'<div class="row"><button class="btn small" type="button" id="xCsv">엑셀(CSV) 저장</button><button class="btn small ghost" type="button" id="xCopy">표 복사</button>'+(API_URL?'<button class="btn small ghost" type="button" id="xRef">새로 고침</button>':'')+'<span class="muted">'+rows.length+'건'+(API_URL?' · 모든 기기 결과':' · 이 기기 결과')+'</span></div>';
   if(!rows.length)h+='<div class="panel"><p style="margin:0">이 조건에 맞는 시험 결과가 없어요.</p></div>';
   else h+='<div class="tbl-wrap"><table><thead><tr><th>일시</th><th>반</th><th>이름</th><th>교재</th><th>시험</th><th>점수</th></tr></thead><tbody>'+rows.map(function(r){
-    return '<tr><td class="no">'+r.when.slice(5)+'</td><td class="cls">'+esc(r.cls||'')+'</td><td class="w">'+esc(r.name)+'</td><td>'+r.v+'호 '+dayLabel(r.d)+'</td><td class="cls">'+MODE_NAME[r.mode]+'</td><td style="white-space:nowrap"><b>'+r.score+'/'+r.total+'</b> '+(r.pass===null?'':'<span class="pill '+(r.pass?'ok':'no')+'">'+(r.pass?'합격':'재시험')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+    return '<tr><td class="no">'+r.when.slice(5)+'</td><td class="cls">'+esc(r.cls||'')+'</td><td class="w">'+esc(r.name)+'</td><td>'+vh(r.v)+' '+dayLabel(r.d)+'</td><td class="cls">'+MODE_NAME[r.mode]+'</td><td style="white-space:nowrap"><b>'+r.score+'/'+r.total+'</b> '+(r.pass===null?'':'<span class="pill '+(r.pass?'ok':'no')+'">'+(r.pass?'합격':'재시험')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
   if(!API_URL)h+='<div class="panel"><h2>기록 지우기</h2><p class="muted" style="margin:0">이 기기에 쌓인 시험 결과를 모두 지워요. 먼저 엑셀로 저장해 두세요.</p><div class="row" id="delRow"><button class="btn small ghost" type="button" id="xDel">모든 결과 지우기</button></div></div>';
   tb.innerHTML=h;bindFilter(function(){ttRes(tb)});
   var all=[RES_HEAD].concat(rows.map(resRow));
@@ -1361,7 +1366,7 @@ function ttRes(tb){
 }
 function ttSum(tb){
   var rows=filteredHist(),by={};
-  rows.forEach(function(r){var k=(r.cls||'')+'|'+r.name,s=by[k]||(by[k]={cls:r.cls||'',name:r.name,n:0,sum:0,dayPass:{},last:r.when,lastTxt:r.v+'호 '+dayLabel(r.d)});s.n++;s.sum+=r.pct;if(r.mode==='day'&&r.pass)s.dayPass[r.v+'-'+r.d]=1});
+  rows.forEach(function(r){var k=(r.cls||'')+'|'+r.name,s=by[k]||(by[k]={cls:r.cls||'',name:r.name,n:0,sum:0,dayPass:{},last:r.when,lastTxt:vh(r.v)+' '+dayLabel(r.d)});s.n++;s.sum+=r.pct;if(r.mode==='day'&&r.pass)s.dayPass[r.v+'-'+r.d]=1});
   var list=Object.keys(by).map(function(k){var s=by[k];return [s.cls,s.name,s.n,Math.round(s.sum/s.n),Object.keys(s.dayPass).length,s.last,s.lastTxt]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:(a[1]<b[1]?-1:1)});
   var head=['반','이름','시험 수','평균(%)','합격한 DAY 수','최근 시험 일시','최근 시험'];
   var h=filterBar()+'<div class="row"><button class="btn small" type="button" id="sCsv">엑셀(CSV) 저장</button><button class="btn small ghost" type="button" id="sCopy">표 복사</button><span class="muted">'+list.length+'명</span></div>';
@@ -1396,7 +1401,7 @@ function ttSet(tb){
     apiPost({action:'setPw',pw:S.pw,newPw:v}).then(function(res){if(res&&res.ok){S.pw=v;o.textContent='비밀번호를 바꿨어요. 모든 기기에 적용돼요.'}else o.textContent='바꾸지 못했어요.'}).catch(function(){o.textContent='서버에 연결하지 못했어요.'})};
 }
 function ttChk(tb){
-  var vo=DATA.map(function(V){return '<option value="'+V.v+'">'+V.v+'호 '+esc(V.n)+'</option>'}).join('');
+  var vo=DATA.map(function(V){return '<option value="'+V.v+'">'+(V.sw?esc(V.n):V.v+'호 '+esc(V.n))+'</option>'}).join('');
   var mo=Object.keys(MODE_NAME).map(function(k){return '<option value="'+k+'">'+MODE_NAME[k]+'</option>'}).join('');
   tb.innerHTML='<div class="panel"><h2>확인 코드 검사</h2><p class="muted" style="margin:0">학생이 다른 기기에서 본 시험의 결과 화면을 그대로 넣으면, 확인 코드가 맞는지 알려 줘요.</p>'+
   '<input id="t_name" type="text" placeholder="이름" aria-label="이름">'+
@@ -1458,7 +1463,7 @@ var BADGES=[
  {id:'day50',e:'🚀',t:'DAY 50',d:'Passed 50 DAY Tests',f:function(s){return s.dayPass>=50}},
  {id:'review5',e:'🔁',t:'Review King',d:'Took 5 Review Tests',f:function(s){return s.review>=5}},
  {id:'range',e:'🗺️',t:'Range Master',d:'Passed a Range Test',f:function(s){return s.rangePass>=1}},
- {id:'vol1',e:'🏆',t:'Book Complete',d:'Passed all 32 DAYs of a book',f:function(s){return s.volDone>=1}},
+ {id:'vol1',e:'🏆',t:'Book Complete',d:'Passed every DAY of a book',f:function(s){return s.volDone>=1}},
  {id:'xp1000',e:'💰',t:'1,000 XP',d:'Earned 1,000 points',f:function(s){return s.xp>=1000}},
  {id:'xp5000',e:'💎',t:'5,000 XP',d:'Earned 5,000 points',f:function(s){return s.xp>=5000}}
 ];
@@ -1553,11 +1558,11 @@ function vHome(){
   if(store.mode==='academy')h+='<div class="setline"><span class="pill">Student</span><b>'+esc(S.user.name)+'</b><span class="muted">'+esc(S.user.cls)+'</span><button class="btn small ghost" type="button" id="logout">Change student</button></div>';
   else h+='<div class="row" style="margin:10px 0"><span class="muted" style="font-size:15.5px">My name</span><input id="nameIn" placeholder="e.g. Mina" value="'+esc(store.name)+'" style="max-width:180px"><button class="btn small ghost" type="button" id="nameSave">Save</button></div>';
   h+='<div class="row" style="margin:10px 0 4px"><label class="tog"><input type="checkbox" id="optSfx"'+(store.settings.sfx?' checked':'')+'> Sound effects</label><label class="tog"><input type="checkbox" id="optTts"'+(store.settings.tts?' checked':'')+'> Read the word aloud</label></div>';
-  h+='<div class="row" style="margin-top:14px">'+(last?'<button class="btn primary" type="button" id="goLast">▶ '+'VOCA '+last.v+' · DAY '+pad(last.d)+' Continue</button>':'<button class="btn primary" type="button" id="goFirst">▶ Start</button>')+'</div></div>'+
+  h+='<div class="row" style="margin-top:14px">'+(last?'<button class="btn primary" type="button" id="goLast">▶ '+vsh(last.v)+' · DAY '+pad(last.d)+' Continue</button>':'<button class="btn primary" type="button" id="goFirst">▶ Start</button>')+'</div></div>'+
    '<div class="haru-hero"><div class="bubble down" data-who="Haru" id="heroBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru, the academy character, waving"><i class="ground-shadow"></i></div></div></div></div>';
   h+='<div class="panel"><h2>Choose your book</h2><div class="vols">';
   DATA.forEach(function(V,i){var st=volStats(V.v);
-    h+='<button class="vol '+VOLC[i%5]+'" type="button" data-vol="'+V.v+'"><span class="num">'+'VOCA '+V.v+' · '+V.days[0].w.length+' words × 32</span><b>'+esc(V.n)+'</b><span class="bar"><i style="width:'+(st.pass/32*100)+'%"></i></span><span class="muted">Passed '+st.pass+' / 32</span></button>'});
+    h+='<button class="vol '+VOLC[i%5]+'" type="button" data-vol="'+V.v+'"><span class="num">'+vk(V.v)+' · '+V.days[0].w.length+' words × '+V.days.length+'</span><b>'+esc(V.n)+'</b><span class="bar"><i style="width:'+(st.pass/V.days.length*100)+'%"></i></span><span class="muted">Passed '+st.pass+' / '+V.days.length+'</span></button>'});
   h+='</div></div>';
   app.innerHTML=h;
   var s=fullStats();
@@ -1706,7 +1711,7 @@ function vResult(){
   var lines=['It\'s okay. It was hard for me too at first. Try again?','Good start! Let\'s review the missed words.','Great job! You\'re almost perfect!','Amazing! Perfect! 🎉'];
   var dl=String(r.d).indexOf('-')>0?'DAY '+r.d:(r.d==='오답'?'Wrong Words':'DAY '+pad(+r.d));
   var h='<div class="panel result"><div class="result-haru"><div class="bubble down" data-who="Haru" id="resBubble"></div><img src="'+(stars>=2?HARU.wave:HARU.stand)+'" alt="Haru"></div>'+
-   '<h2 style="font-size:clamp(26px,5vw,34px)">'+'VOCA '+r.v+' '+esc(vol(r.v).n)+' · '+dl+'</h2><div class="muted">'+MODE_NAME[r.mode]+'</div>'+
+   '<h2 style="font-size:clamp(26px,5vw,34px)">'+esc(vt(r.v))+' · '+dl+'</h2><div class="muted">'+MODE_NAME[r.mode]+'</div>'+
    '<div class="stars">'+[0,1,2].map(function(i){return '<span class="'+(i<stars?'':'off')+'" style="animation-delay:'+(i*.15)+'s">⭐</span>'}).join('')+'</div>'+
    (r.pass===null?'':'<div><span class="stamp '+(r.pass?'ok':'no')+'">'+(r.pass?'PASS':'TRY AGAIN')+'</span></div>')+
    '<div class="rgrid"><div class="rbox"><b>'+r.score+'/'+r.total+'</b><span>Correct ('+r.pct+'%)</span></div><div class="rbox"><b>+'+r.xp+'</b><span>Points earned</span></div><div class="rbox"><b>'+r.combo+'</b><span>Best combo</span></div></div>'+
@@ -1716,7 +1721,7 @@ function vResult(){
    (API_URL?'<div id="sendSt">'+sendMsg()+'</div>':'')+
    (wrongs.length?'<h3 style="font-size:20px;margin-top:10px">Missed words</h3><div class="wlist">'+wrongs.map(function(a){return '<button class="wchip bad" type="button" data-say="'+esc(a.q.it.word)+'">'+esc(a.q.it.word)+'</button>'}).join('')+'</div>':'')+
    '<div class="row" style="justify-content:center">'+(wrongs.length?'<button class="btn primary" type="button" id="rRetry">Retry missed words</button>':'')+'<button class="btn ghost" type="button" id="rAgain">Same test again</button><button class="btn ghost" type="button" id="rBack">Back</button>'+(store.mode==='academy'?'<button class="btn ghost" type="button" id="rOut">Done · Change student</button>':'')+'</div></div>';
-  h+='<div class="panel cert-panel"><h2>Show your teacher</h2><dl class="cert"><dt>Name</dt><dd>'+esc(r.name)+'</dd><dt>Book</dt><dd>'+'VOCA '+r.v+' '+esc(vol(r.v).n)+' · '+dl+'</dd><dt>Test</dt><dd>'+MODE_NAME[r.mode]+'</dd><dt>Score</dt><dd>'+r.score+' / '+r.total+' ('+r.pct+'%)</dd><dt>Date</dt><dd>'+r.when+'</dd><dt>Check code</dt><dd class="code">'+r.code+'</dd></dl><p class="muted" style="margin:0;font-size:15px">Take a screenshot or show this screen to your teacher.</p></div>';
+  h+='<div class="panel cert-panel"><h2>Show your teacher</h2><dl class="cert"><dt>Name</dt><dd>'+esc(r.name)+'</dd><dt>Book</dt><dd>'+esc(vt(r.v))+' · '+dl+'</dd><dt>Test</dt><dd>'+MODE_NAME[r.mode]+'</dd><dt>Score</dt><dd>'+r.score+' / '+r.total+' ('+r.pct+'%)</dd><dt>Date</dt><dd>'+r.when+'</dd><dt>Check code</dt><dd class="code">'+r.code+'</dd></dl><p class="muted" style="margin:0;font-size:15px">Take a screenshot or show this screen to your teacher.</p></div>';
   if(wrongs.length)h+='<div class="panel"><h2>Missed word meanings</h2><div class="list">'+wrongs.map(function(a){return '<div class="li"><span class="w">'+esc(a.q.it.word)+spkBtn(a.q.it.word)+'</span><span class="m">'+esc(shortMean(a.q.it.mean))+'<br>My answer: '+esc(a.given)+'</span></div>'}).join('')+'</div></div>';
   app.innerHTML=h;
   typeIn($('#resBubble'),lines[stars]);
@@ -1751,7 +1756,7 @@ function vPaper(){
   var dl=/^\d+$/.test(String(Q.d))?'DAY '+pad(+Q.d):'DAY '+Q.d;
   var h='<div class="paper"><div class="row pp-top"><button class="btn small ghost" type="button" id="pQuit">✕ Quit the test</button></div><div class="pp-sheet">'+
    '<div class="pp-title">VOCATORY WORD TEST</div><div class="pp-sub">'+MODE_NAME[Q.mode]+' · '+n+' questions · Pass '+PASS[Q.mode]+'%</div>'+
-   '<table class="pp-info"><tr><th>Name</th><td>'+esc(u.name||'')+'</td><th>Class</th><td>'+esc(u.cls||'')+'</td></tr><tr><th>Book</th><td>VOCA '+Q.v+' '+esc(vol(Q.v).n)+'</td><th>Range</th><td>'+dl+'</td></tr><tr><th>Date</th><td>'+d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+'</td><th>Score</th><td class="pp-sc">&nbsp;&nbsp;&nbsp;&nbsp; / '+n+'</td></tr></table>'+
+   '<table class="pp-info"><tr><th>Name</th><td>'+esc(u.name||'')+'</td><th>Class</th><td>'+esc(u.cls||'')+'</td></tr><tr><th>Book</th><td>'+esc(vt(Q.v))+'</td><th>Range</th><td>'+dl+'</td></tr><tr><th>Date</th><td>'+d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+'</td><th>Score</th><td class="pp-sc">&nbsp;&nbsp;&nbsp;&nbsp; / '+n+'</td></tr></table>'+
    '<p class="pp-rule">Quiet test. No hints, no sounds. Do the questions in any order. You can change your answers until you press <b>Submit</b>. You will see your graded sheet after you submit.</p>'+
    '<div class="pp-omr" id="omr">'+Q.qs.map(function(_,i){return '<button type="button" class="omr" data-j="'+i+'">'+(i+1)+'</button>'}).join('')+'</div>';
   var last='';
@@ -1791,7 +1796,7 @@ function vPaperResult(){
   var dl=/^\d+$/.test(String(r.d))?'DAY '+pad(+r.d):'DAY '+r.d;
   var mm=Math.floor((Q.secs||0)/60),ss=(Q.secs||0)%60;
   var h='<div class="paper"><div class="pp-sheet graded"><div class="pp-title">VOCATORY WORD TEST · GRADED</div><div class="pp-sub">'+MODE_NAME[r.mode]+' · Pass '+PASS[r.mode]+'%</div>'+
-   '<table class="pp-info"><tr><th>Name</th><td>'+esc(r.name)+'</td><th>Class</th><td>'+esc(r.cls||'')+'</td></tr><tr><th>Book</th><td>VOCA '+r.v+' '+esc(vol(r.v).n)+'</td><th>Range</th><td>'+dl+'</td></tr><tr><th>Date</th><td>'+r.when+'</td><th>Time</th><td>'+mm+'m '+pad(ss)+'s</td></tr></table>'+
+   '<table class="pp-info"><tr><th>Name</th><td>'+esc(r.name)+'</td><th>Class</th><td>'+esc(r.cls||'')+'</td></tr><tr><th>Book</th><td>'+esc(vt(r.v))+'</td><th>Range</th><td>'+dl+'</td></tr><tr><th>Date</th><td>'+r.when+'</td><th>Time</th><td>'+mm+'m '+pad(ss)+'s</td></tr></table>'+
    '<div class="pp-score"><div class="big"><b>'+r.score+'</b> / '+r.total+'<small>'+r.pct+'%</small></div><span class="stamp '+(r.pass?'ok':'no')+'">'+(r.pass?'PASS':'RETRY')+'</span></div>'+
    '<div class="tbl-wrap"><table class="pp-grade"><thead><tr><th>No.</th><th>Question</th><th>My answer</th><th>Correct answer</th><th></th></tr></thead><tbody>'+
    R.answers.map(function(a,i){return '<tr class="'+(a.ok?'ok':'no')+'"><td>'+(i+1)+'</td><td class="gq">'+paperQText(a.q)+'</td><td>'+(a.given?esc(a.given):'<i class="muted">(blank)</i>')+'</td><td>'+esc(a.q.answer)+'</td><td><span class="mk '+(a.ok?'o':'x')+'">'+(a.ok?'O':'X')+'</span></td></tr>'}).join('')+'</tbody></table></div>'+
@@ -1812,8 +1817,8 @@ function vTest(){
   var last=load('last',null)||{v:1,d:1};
   S.tv=S.tv||last.v;S.td=S.td||last.d;S.trf=S.trf||1;S.trt=S.trt||4;S.trn=S.trn||30;
   var V=vol(S.tv),n=dayObj(S.tv,S.td).w.length,r=U().prog[S.tv+'-'+S.td];
-  var vo=DATA.map(function(x){return '<option value="'+x.v+'"'+(x.v===S.tv?' selected':'')+'>VOCA '+x.v+' '+esc(x.n)+'</option>'}).join('');
-  var dopt='',ropt='';for(var i=1;i<=32;i++){dopt+='<option value="'+i+'"'+(i===S.td?' selected':'')+'>DAY '+pad(i)+'</option>';ropt+='<option value="'+i+'">DAY '+pad(i)+'</option>'}
+  var vo=DATA.map(function(x){return '<option value="'+x.v+'"'+(x.v===S.tv?' selected':'')+'>'+esc(x.sw?x.n:'VOCA '+x.v+' '+x.n)+'</option>'}).join('');
+  var dopt='',ropt='';for(var i=1;i<=ND(S.tv);i++){dopt+='<option value="'+i+'"'+(i===S.td?' selected':'')+'>DAY '+pad(i)+'</option>';ropt+='<option value="'+i+'">DAY '+pad(i)+'</option>'}
   var h='<div class="panel"><span class="eyebrow">Paper test</span><h1>Test Center</h1>'+
    '<p class="muted" style="margin:0">Take a quiet test, just like on paper. All questions are on one sheet. Answer, check, then submit. No hints and no sounds. You will see your graded sheet after you submit.</p>'+
    '<div class="row"><select id="tvSel" aria-label="Book">'+vo+'</select><select id="tdSel" aria-label="DAY">'+dopt+'</select>'+
@@ -1826,7 +1831,7 @@ function vTest(){
    '</div>';
   app.innerHTML=h;
   $('#trf').value=S.trf;$('#trt').value=S.trt;$('#trn').value=S.trn;
-  $('#tvSel').onchange=function(e){S.tv=+e.target.value;vTest()};
+  $('#tvSel').onchange=function(e){S.tv=+e.target.value;if(S.td>ND(S.tv))S.td=1;if(S.trt>ND(S.tv))S.trt=ND(S.tv);if(S.trf>ND(S.tv))S.trf=1;vTest()};
   $('#tdSel').onchange=function(e){S.td=+e.target.value;vTest()};
   $('#tStudy').onclick=function(){go('day',{v:S.tv,d:S.td,tab:'list',ci:0,flip:false})};
   $('#tDay').onclick=function(){startQuiz('day',S.tv,String(S.td),dayWords(S.tv,S.td))};
@@ -1841,8 +1846,8 @@ function vBadges(){
   setCrumb('Stickers & Badges');
   var s=fullStats(),e={};earned(s).forEach(function(id){e[id]=1});
   S.sv=S.sv||(load('last',null)||{v:1}).v;S.sd=S.sd||(load('last',null)||{d:1}).d;
-  var vo=DATA.map(function(V){return '<option value="'+V.v+'"'+(V.v===S.sv?' selected':'')+'>'+'VOCA '+V.v+' '+esc(V.n)+'</option>'}).join('');
-  var dopt='';for(var i=1;i<=32;i++)dopt+='<option value="'+i+'"'+(i===S.sd?' selected':'')+'>DAY '+pad(i)+'</option>';
+  var vo=DATA.map(function(V){return '<option value="'+V.v+'"'+(V.v===S.sv?' selected':'')+'>'+esc(V.sw?V.n:'VOCA '+V.v+' '+V.n)+'</option>'}).join('');
+  var dopt='';for(var i=1;i<=ND(S.sv);i++)dopt+='<option value="'+i+'"'+(i===S.sd?' selected':'')+'>DAY '+pad(i)+'</option>';
   var box=UB().box,words=dayWords(S.sv,S.sd),done=words.filter(function(w){return (box[w.key]||0)>=3}).length;
   var h='<div class="panel"><h2>Badges <span class="muted" style="font-size:17px">'+earned(s).length+' / '+BADGES.length+'</span></h2>'+
    '<div class="streakline"><span>📅 Streak '+s.streak.n+' days</span><span>🏁 Best '+s.streak.best+' days</span><span>📝 Tests '+s.n+'</span><span>✅ DAYs passed '+s.dayPass+'</span></div>'+
@@ -1853,7 +1858,7 @@ function vBadges(){
    '<div class="sgrid">'+words.map(function(w){var b=box[w.key]||0;return '<div class="stk '+(b>=3?'done':'lock')+'"><div class="e">'+(b>=3?'⭐':'🔒')+'</div><div class="t">'+esc(w.word)+'</div><div class="m2">'+esc(shortMean(w.mean).split(/[,;]/)[0])+'</div><div class="d">'+[0,1,2].map(function(k){return '<i class="'+(k<b?'on':'')+'"></i>'}).join('')+'</div></div>'}).join('')+'</div></div>';
   app.innerHTML=h;
   typeIn($('#stkBubble'),'Get a word right <b>3 times in a row</b> to complete its sticker! A miss starts it over.');
-  $('#sv').onchange=function(e){S.sv=+e.target.value;vBadges()};$('#sd').onchange=function(e){S.sd=+e.target.value;vBadges()};
+  $('#sv').onchange=function(e){S.sv=+e.target.value;if(S.sd>ND(S.sv))S.sd=1;vBadges()};$('#sd').onchange=function(e){S.sd=+e.target.value;vBadges()};
 }
 
 /* ---- top bar wiring ---- */
