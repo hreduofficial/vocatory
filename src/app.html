@@ -627,6 +627,11 @@ body.paper .lvl,body.paper .tabs,body.paper .top,body.paper .foot{display:none}
   .pp-sheet{box-shadow:none;border-width:1px}
 }
 
+.loginbox label{font-family:var(--f-ui);font-size:17px;margin-top:4px}
+.pickgrid button.on{background:var(--teal-deep);color:#fff;box-shadow:inset 0 0 0 2px var(--teal-deep),0 5px 0 #08463f}
+.pickgrid button.on small{color:#fff;opacity:.9}
+.pickgrid small{font-size:14px;color:var(--muted)}
+.btn:disabled{opacity:.45;box-shadow:none}
 </style>
 
 <canvas id="fx"></canvas>
@@ -871,12 +876,13 @@ function flush(cb){
 function loadRoster(cb){if(!API_URL){if(cb)cb();return}S.rosterLoading=true;
   api({action:'roster'}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster;persist()}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
 function loadMine(u){if(!API_URL)return;api({action:'mine',cls:u.cls,name:u.name}).then(function(res){if(!res||!res.ok)return;
-  var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});S.mine[u.key]=res.results;
+  var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});res.results=cleanRes(res.results);S.mine[u.key]=res.results;
   res.results.forEach(function(r){if(r.mode!=='day')return;var k=r.v+'-'+r.d,pr=P.prog[k]||{best:0,pass:false,tries:0};pr.best=Math.max(pr.best,r.pct);if(r.pass)pr.pass=true;P.prog[k]=pr});
   persist();if(S.user&&S.user.key===u.key&&(S.view==='home'||S.view==='vol'))render()}).catch(function(){})}
 function who(){return store.mode==='academy'&&S.user?S.user:{name:store.name||'(no name)',cls:''}}
 
 /* ---------- helpers ---------- */
+function cleanRes(list){return (Array.isArray(list)?list:[]).map(function(r){r=r||{};var n=function(x){x=+x;return isFinite(x)?x:0};return {when:String(r.when||'').replace(/[^0-9 :\-]/g,'').slice(0,19),cls:String(r.cls||'').slice(0,40),name:String(r.name||'').slice(0,40),v:n(r.v),d:String(r.d==null?'':r.d).replace(/[^0-9A-Za-z\-\uAC00-\uD7A3]/g,'').slice(0,12),mode:MODE_NAME[r.mode]?r.mode:'day',score:n(r.score),total:n(r.total),pct:n(r.pct),pass:r.pass===null?null:!!r.pass,code:String(r.code||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12),xp:r.xp==null?null:n(r.xp),combo:n(r.combo)}})}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return (n<10?'0':'')+n}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -1080,7 +1086,7 @@ function vHome(){
   function sv(){store.name=ni.value.trim();persist();document.getElementById('nameSave').textContent='Saved'}
   document.getElementById('nameSave').onclick=sv;ni.onchange=sv;
 }
-function logout(){S.user=null;S.pickCls=null;go('home')}
+function logout(){S.user=null;S.pickCls=null;S.pickName=null;S.pickSeen=0;go('home')}
 function vPick(){
   var h='<div class="panel"><span class="eyebrow">Academy mode</span><h1>누구예요?</h1>';
   if(!store.roster.length){app.innerHTML=h+'<p style="margin:0">'+(S.rosterLoading?'반·학생 명단을 불러오는 중이에요…':'아직 반·학생 명단이 없어요. 선생님이 아래 "선생님" 화면에서 명단을 먼저 넣어 주세요.')+'</p></div>';return}
@@ -1300,7 +1306,7 @@ function vTeacher(){
     document.getElementById('pinF').onsubmit=function(e){e.preventDefault();
       if(!API_URL){if(pi.value===store.pin){S.tAuth=true;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>';return}
       po.innerHTML='<span class="muted">확인하는 중이에요…</span>';
-      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=res.results;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
+      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
       .catch(function(){po.innerHTML='<div class="fb no">서버에 연결하지 못했어요. 인터넷 연결을 확인하세요.</div>'})};
     return;
   }
@@ -1349,7 +1355,7 @@ function ttRes(tb){
   var all=[RES_HEAD].concat(rows.map(resRow));
   document.getElementById('xCsv').onclick=function(){dl('보카토리_시험결과_'+fileStamp()+'.csv',toCSV(all))};
   document.getElementById('xCopy').onclick=function(){copyText(toTSV(all),this)};
-  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=res.results;ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
+  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
   if(!API_URL)document.getElementById('xDel').onclick=function(){document.getElementById('delRow').innerHTML='<span style="color:var(--bad);font-weight:700">정말 지울까요? 되돌릴 수 없어요.</span><button class="btn small" style="background:var(--bad)" type="button" id="xDel2">지우기</button><button class="btn small ghost" type="button" id="xDelNo">취소</button>';
     document.getElementById('xDel2').onclick=function(){store.hist=[];persist();ttRes(tb)};document.getElementById('xDelNo').onclick=function(){ttRes(tb)}};
 }
@@ -1565,15 +1571,18 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  var h='<div class="panel login-panel"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru, the academy character, waving"><i class="ground-shadow"></i></div></div>';
-  if(!store.roster.length){app.innerHTML=h+'</div>';typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
-  if(!S.pickCls){h+='<h2 class="login-h">Pick your class</h2><div class="pickgrid">'+store.roster.map(function(r,i){return '<button type="button" class="pick cls" data-pc="'+i+'"><b>'+esc(r.c)+'</b><small>'+r.n.length+' students</small></button>'}).join('')+'</div></div>'}
-  else{var r=store.roster[S.pickCls-1];h+='<h2 class="login-h">'+esc(r.c)+' · Tap your name</h2><div class="pickgrid names">'+r.n.map(function(n,i){return '<button type="button" class="pick small" data-pn="'+i+'"><b>'+esc(n)+'</b></button>'}).join('')+'</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn small" type="button" id="pcBack">◀ Change class</button></div></div>'}
+  var h='<div class="panel"><div class="haru-hero"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru waving"><i class="ground-shadow"></i></div></div></div>';
+  if(!store.roster.length){app.innerHTML=h;typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
+  var r=S.pickCls?store.roster[S.pickCls-1]:null,ready=!!(r&&S.pickName!=null&&r.n[S.pickName]!=null);
+  h+='<div class="panel loginbox"><span class="eyebrow">Sign in</span><h2>Who is learning today?</h2><label class="muted">1 · My class</label><div class="pickgrid">'+store.roster.map(function(c,i){return '<button type="button" data-pc="'+i+'"'+(S.pickCls===i+1?' class="on"':'')+'>'+esc(c.c)+'<br><small>'+c.n.length+' students</small></button>'}).join('')+'</div>';
+  if(r)h+='<label class="muted">2 · My name</label><div class="pickgrid">'+r.n.map(function(n,i){return '<button type="button" data-pn="'+i+'"'+(S.pickName===i?' class="on"':'')+'>'+esc(n)+'</button>'}).join('')+'</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn primary" type="button" id="pickGo"'+(ready?'':' disabled')+'>▶ Start</button></div></div>';
   app.innerHTML=h;
-  typeIn($('#pickBubble'),S.pickCls?'<b>'+esc(store.roster[S.pickCls-1].c)+'</b>! Now tap your name.':'Hi! I\'m <b>Haru</b> 👋<br>First, pick your class!');
-  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;render()}});
-  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('start');var r=store.roster[S.pickCls-1],n=r.n[+b.dataset.pn];S.user={key:r.c+'|'+n,cls:r.c,name:n};loadMine(S.user);go('home')}});
-  var pb=$('#pcBack');if(pb)pb.onclick=function(){S.pickCls=null;render()};
+  var msg=!r?'Hi! I\'m <b>Haru</b>. First, pick your class!':(!ready?'<b>'+esc(r.c)+'</b>! Now tap your name.':'Nice to meet you, <b>'+esc(r.n[S.pickName])+'</b>! Tap Start!');
+  if(S.pickSeen){$('#pickBubble').innerHTML=msg}else{S.pickSeen=1;typeIn($('#pickBubble'),msg)}
+  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;S.pickName=null;render()}});
+  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickName=+b.dataset.pn;render()}});
+  var pg=$('#pickGo');if(pg)pg.onclick=function(){if(!ready)return;sfx('start');var n=r.n[S.pickName];S.user={key:r.c+'|'+n,cls:r.c,name:n};S.pickName=null;S.pickSeen=0;loadMine(S.user);go('home')};
 }
 
 /* ---- quiz ---- */
