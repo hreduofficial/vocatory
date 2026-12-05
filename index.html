@@ -467,6 +467,11 @@ footer.foot .links button{background:none;border:0;color:#fff;opacity:.85;text-d
 .toast{font-size:18px}
 @media (max-width:640px){.cert{font-size:15px}.typed input{font-size:24px!important}}
 
+.loginbox label{font-family:var(--f-ui);font-size:17px;margin-top:4px}
+.pickgrid button.on{background:var(--teal-deep);color:#fff;box-shadow:inset 0 0 0 2px var(--teal-deep),0 5px 0 #08463f}
+.pickgrid button.on small{color:#fff;opacity:.9}
+.pickgrid small{font-size:14px;color:var(--muted)}
+.btn:disabled{opacity:.45;box-shadow:none}
 </style>
 
 <canvas id="fx"></canvas>
@@ -920,7 +925,7 @@ function vHome(){
   function sv(){store.name=ni.value.trim();persist();document.getElementById('nameSave').textContent='Saved'}
   document.getElementById('nameSave').onclick=sv;ni.onchange=sv;
 }
-function logout(){S.user=null;S.pickCls=null;go('home')}
+function logout(){S.user=null;S.pickCls=null;S.pickName=null;S.pickSeen=0;go('home')}
 function vPick(){
   var h='<div class="panel"><span class="eyebrow">Academy mode</span><h1>누구예요?</h1>';
   if(!store.roster.length){app.innerHTML=h+'<p style="margin:0">'+(S.rosterLoading?'반·학생 명단을 불러오는 중이에요…':'아직 반·학생 명단이 없어요. 선생님이 아래 "선생님" 화면에서 명단을 먼저 넣어 주세요.')+'</p></div>';return}
@@ -1404,15 +1409,18 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  var h='<div class="panel"><div class="coach left"><img class="coach-img avatar" src="'+HARU.face+'" alt=""><div class="bubble" data-who="Haru" id="pickBubble"></div></div>';
-  if(!store.roster.length){app.innerHTML=h+'</div>';typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
-  if(!S.pickCls){h+='</div><div class="pickgrid">'+store.roster.map(function(r,i){return '<button type="button" data-pc="'+i+'">'+esc(r.c)+'<br><small class="muted">'+r.n.length+' students</small></button>'}).join('')+'</div>'}
-  else{var r=store.roster[S.pickCls-1];h+='</div><div class="pickgrid">'+r.n.map(function(n,i){return '<button type="button" data-pn="'+i+'">'+esc(n)+'</button>'}).join('')+'</div><div class="row"><button class="btn ghost small" type="button" id="pcBack">◀ Pick my class again</button></div>'}
+  var h='<div class="panel"><div class="haru-hero"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru waving"><i class="ground-shadow"></i></div></div></div>';
+  if(!store.roster.length){app.innerHTML=h;typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
+  var r=S.pickCls?store.roster[S.pickCls-1]:null,ready=!!(r&&S.pickName!=null&&r.n[S.pickName]!=null);
+  h+='<div class="panel loginbox"><span class="eyebrow">Sign in</span><h2>Who is learning today?</h2><label class="muted">1 · My class</label><div class="pickgrid">'+store.roster.map(function(c,i){return '<button type="button" data-pc="'+i+'"'+(S.pickCls===i+1?' class="on"':'')+'>'+esc(c.c)+'<br><small>'+c.n.length+' students</small></button>'}).join('')+'</div>';
+  if(r)h+='<label class="muted">2 · My name</label><div class="pickgrid">'+r.n.map(function(n,i){return '<button type="button" data-pn="'+i+'"'+(S.pickName===i?' class="on"':'')+'>'+esc(n)+'</button>'}).join('')+'</div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn primary" type="button" id="pickGo"'+(ready?'':' disabled')+'>▶ Start</button></div></div>';
   app.innerHTML=h;
-  typeIn($('#pickBubble'),S.pickCls?'<b>'+esc(store.roster[S.pickCls-1].c)+'</b>! Now tap your name.':'Hi! I\'m <b>Haru</b>. First, pick your class!');
-  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;render()}});
-  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('start');var r=store.roster[S.pickCls-1],n=r.n[+b.dataset.pn];S.user={key:r.c+'|'+n,cls:r.c,name:n};loadMine(S.user);go('home')}});
-  var pb=$('#pcBack');if(pb)pb.onclick=function(){S.pickCls=null;render()};
+  var msg=!r?'Hi! I\'m <b>Haru</b>. First, pick your class!':(!ready?'<b>'+esc(r.c)+'</b>! Now tap your name.':'Nice to meet you, <b>'+esc(r.n[S.pickName])+'</b>! Tap Start!');
+  if(S.pickSeen){$('#pickBubble').innerHTML=msg}else{S.pickSeen=1;typeIn($('#pickBubble'),msg)}
+  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;S.pickName=null;render()}});
+  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickName=+b.dataset.pn;render()}});
+  var pg=$('#pickGo');if(pg)pg.onclick=function(){if(!ready)return;sfx('start');var n=r.n[S.pickName];S.user={key:r.c+'|'+n,cls:r.c,name:n};S.pickName=null;S.pickSeen=0;loadMine(S.user);go('home')};
 }
 
 /* ---- quiz ---- */
