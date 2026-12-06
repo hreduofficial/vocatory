@@ -632,6 +632,29 @@ body.paper .lvl,body.paper .tabs,body.paper .top,body.paper .foot{display:none}
 .pickgrid button.on small{color:#fff;opacity:.9}
 .pickgrid small{font-size:14px;color:var(--muted)}
 .btn:disabled{opacity:.45;box-shadow:none}
+
+/* ---- login (same layout as the sight-words program) ---- */
+.logobar .brand-name{font-family:var(--f-display);color:#fff;font-size:clamp(15px,3.6vw,22px);white-space:nowrap;letter-spacing:.01em}
+.logobar .bgm{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 10px;font-family:var(--f-num);font-weight:600;font-size:13px;box-shadow:none}
+.logobar .bgm[aria-pressed="false"]{opacity:.55}
+.logobar .bgm .ic{font-size:14px}
+body.in-login .stats,body.in-login .lvl,body.in-login #mainTabs,body.in-login #who,body.in-login .login-haru .ground-shadow{display:none!important}
+.login-haru{display:grid;justify-items:center;gap:6px;margin:4px 0 4px}
+.login-haru .bubble{font-size:19px;padding:8px 14px}
+.login-haru .haru-stand{display:grid;justify-items:center}
+.login-haru .haru-anim{display:block;height:min(170px,22dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
+@keyframes haruWave{from{background-position:0 0}to{background-position:103.448% 0}}
+.login-form{display:grid;justify-items:center;gap:10px;margin:6px auto 4px;max-width:460px;width:100%;box-sizing:border-box}
+.login-h{text-align:center;font-family:var(--f-display);font-size:23px;margin:2px 0 6px;color:var(--ink)}
+.login-row{display:flex;flex-direction:column;gap:10px;width:100%}
+.login-row .field{width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
+.login-row .btn.primary{width:100%;font-size:21px;padding:12px 22px}
+.login-row #loginPin{-webkit-text-security:disc}
+.login-row #loginPin:not(:placeholder-shown){letter-spacing:.2em}
+.login-msg{min-height:1.4em;color:var(--pink);font-size:17px;text-align:center}
+.login-msg.bad{font-size:20px;font-family:var(--f-display);animation:nope .4s}
+.field.nope{border-color:var(--pink)!important}
+@keyframes nope{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 </style>
 
 <canvas id="fx"></canvas>
@@ -855,8 +878,8 @@ var TYPE_NAME={m:'Word → Meaning',s:'Meaning → Spell it',d:'Definition → W
 var mem={};
 function load(k,def){try{var v=localStorage.getItem('voca.'+k);return v?JSON.parse(v):def}catch(e){return k in mem?mem[k]:def}}
 function save(k,v){mem[k]=v;try{localStorage.setItem('voca.'+k,JSON.stringify(v))}catch(e){}}
-var store={mode:load('mode','personal'),pin:load('pin','0000'),roster:load('roster',[]),users:load('users',{}),name:load('name',''),me:{prog:load('prog',{}),wrong:load('wrong',{})},hist:load('hist',[])};
-function persist(){save('mode',store.mode);save('pin',store.pin);save('roster',store.roster);save('users',store.users);save('name',store.name);save('prog',store.me.prog);save('wrong',store.me.wrong);save('hist',store.hist.slice(-5000))}
+var store={mode:load('mode','personal'),pin:load('pin','0000'),roster:[],users:load('users',{}),name:load('name',''),me:{prog:load('prog',{}),wrong:load('wrong',{})},hist:load('hist',[])};
+function persist(){save('mode',store.mode);save('pin',store.pin);save('users',store.users);save('name',store.name);save('prog',store.me.prog);save('wrong',store.me.wrong);save('hist',store.hist.slice(-5000))}
 var GUEST={prog:{},wrong:{}};
 function U(){if(store.mode!=='academy')return store.me;if(!S.user)return GUEST;var u=store.users[S.user.key];if(!u)u=store.users[S.user.key]={prog:{},wrong:{}};return u}
 var API_URL=''; /*API_URL*/
@@ -868,14 +891,18 @@ function apiPost(body){return fetch(API_URL,{method:'POST',headers:{'Content-Typ
 var flushing=false;
 function flush(cb){
   if(!API_URL||flushing||!store.outbox.length){if(cb)cb(!store.outbox.length);return}
-  flushing=true;var batch=store.outbox.slice(0,30);
-  apiPost({action:'result',results:batch}).then(function(res){flushing=false;
+  var me=S.user;if(store.mode==='academy'&&(!me||!me.tok)){if(cb)cb(false);return}
+  var mine=store.mode==='academy'?store.outbox.filter(function(r){return r.name===me.name&&(r.cls||'')===me.cls}):store.outbox;
+  if(!mine.length){if(cb)cb(!store.outbox.length);return}
+  flushing=true;var batch=mine.slice(0,30);
+  apiPost({action:'result',tok:me&&me.tok,results:batch}).then(function(res){flushing=false;if(authLost(res)){if(cb)cb(false);return}
     if(res&&res.ok){var done={};res.saved.forEach(function(c){done[c]=1});store.outbox=store.outbox.filter(function(r){return !done[r.code]});saveOutbox();if(store.outbox.length)return flush(cb)}
     if(cb)cb(!store.outbox.length)}).catch(function(){flushing=false;if(cb)cb(false)});
 }
-function loadRoster(cb){if(!API_URL){if(cb)cb();return}S.rosterLoading=true;
-  api({action:'roster'}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster;persist()}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
-function loadMine(u){if(!API_URL)return;api({action:'mine',cls:u.cls,name:u.name}).then(function(res){if(!res||!res.ok)return;
+function loadRoster(cb){if(!API_URL||!S.pw){if(cb)cb();return}S.rosterLoading=true;
+  apiPost({action:'roster',pw:S.pw}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
+function authLost(res){if(res&&res.error==='auth'&&S.user){S.user=null;S.loginMsg='Please sign in again.';render();return true}return false}
+function loadMine(u){if(!API_URL||!u.tok)return;apiPost({action:'mine',tok:u.tok}).then(function(res){if(authLost(res))return;if(!res||!res.ok)return;
   var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});res.results=cleanRes(res.results);S.mine[u.key]=res.results;
   res.results.forEach(function(r){if(r.mode!=='day')return;var k=r.v+'-'+r.d,pr=P.prog[k]||{best:0,pass:false,tries:0};pr.best=Math.max(pr.best,r.pct);if(r.pass)pr.pass=true;P.prog[k]=pr});
   persist();if(S.user&&S.user.key===u.key&&(S.view==='home'||S.view==='vol'))render()}).catch(function(){})}
@@ -1047,8 +1074,8 @@ function vRank(){
   var h='<div class="panel"><span class="eyebrow">Weekly ranking</span><h1>'+esc(S.user?S.user.cls:'')+' · This Week</h1><p class="muted" style="margin:0">Points earned since Monday. A new race starts every Monday.</p></div><div id="rankBody" class="panel"><p class="muted" style="margin:0">Loading the ranking…</p></div>';
   app.innerHTML=h;
   if(!API_URL||!S.user)return;
-  fetch(API_URL+'?action=rank&cls='+encodeURIComponent(S.user.cls)+'&since='+weekStart()).then(function(r){return r.json()}).then(function(res){
-    var el=document.getElementById('rankBody');if(!el)return;
+  apiPost({action:'rank',tok:S.user.tok,since:weekStart()}).then(function(res){
+    if(authLost(res))return;var el=document.getElementById('rankBody');if(!el)return;
     if(!res||!res.ok||!res.rank){el.innerHTML='<p style="margin:0">The ranking could not load. Please ask your teacher to check the sheet script update.</p>';return}
     if(!res.rank.length){el.innerHTML='<p style="margin:0">No one has taken a test this week. Be the first!</p>';return}
     el.innerHTML='<div class="list">'+res.rank.map(function(x,i){var me=x.name===S.user.name;return '<div class="li rk'+(i<3?' top'+(i+1):'')+(me?' me':'')+'"><span class="rkn">'+(i+1)+'</span><span class="w">'+esc(x.name)+(me?' (me)':'')+'</span><span class="m">'+x.n+' tests</span><b class="xpn">'+x.xp.toLocaleString()+' XP</b></div>'}).join('')+'</div>';
@@ -1086,7 +1113,7 @@ function vHome(){
   function sv(){store.name=ni.value.trim();persist();document.getElementById('nameSave').textContent='Saved'}
   document.getElementById('nameSave').onclick=sv;ni.onchange=sv;
 }
-function logout(){S.user=null;S.pickCls=null;S.pickName=null;S.pickSeen=0;go('home')}
+function logout(){S.user=null;S.pickSeen=0;go('home')}
 function vPick(){
   var h='<div class="panel"><span class="eyebrow">Academy mode</span><h1>누구예요?</h1>';
   if(!store.roster.length){app.innerHTML=h+'<p style="margin:0">'+(S.rosterLoading?'반·학생 명단을 불러오는 중이에요…':'아직 반·학생 명단이 없어요. 선생님이 아래 "선생님" 화면에서 명단을 먼저 넣어 주세요.')+'</p></div>';return}
@@ -1306,7 +1333,7 @@ function vTeacher(){
     document.getElementById('pinF').onsubmit=function(e){e.preventDefault();
       if(!API_URL){if(pi.value===store.pin){S.tAuth=true;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>';return}
       po.innerHTML='<span class="muted">확인하는 중이에요…</span>';
-      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
+      apiPost({action:'results',pw:pi.value,since:sinceStr()}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';loadRoster(function(){render()})}else po.innerHTML='<div class="fb no">'+(res&&res.error==='locked'?'너무 많이 틀려서 '+(res.wait||10)+'분 동안 막혔어요.':'비밀번호가 맞지 않아요.')+'</div>'})
       .catch(function(){po.innerHTML='<div class="fb no">서버에 연결하지 못했어요. 인터넷 연결을 확인하세요.</div>'})};
     return;
   }
@@ -1355,7 +1382,7 @@ function ttRes(tb){
   var all=[RES_HEAD].concat(rows.map(resRow));
   document.getElementById('xCsv').onclick=function(){dl('보카토리_시험결과_'+fileStamp()+'.csv',toCSV(all))};
   document.getElementById('xCopy').onclick=function(){copyText(toTSV(all),this)};
-  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
+  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';apiPost({action:'results',pw:S.pw,since:sinceStr()}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
   if(!API_URL)document.getElementById('xDel').onclick=function(){document.getElementById('delRow').innerHTML='<span style="color:var(--bad);font-weight:700">정말 지울까요? 되돌릴 수 없어요.</span><button class="btn small" style="background:var(--bad)" type="button" id="xDel2">지우기</button><button class="btn small ghost" type="button" id="xDelNo">취소</button>';
     document.getElementById('xDel2').onclick=function(){store.hist=[];persist();ttRes(tb)};document.getElementById('xDelNo').onclick=function(){ttRes(tb)}};
 }
@@ -1373,16 +1400,17 @@ function ttSum(tb){
   document.getElementById('sCopy').onclick=function(){copyText(toTSV(all),this)};
 }
 function ttRos(tb){
-  var txt=store.roster.map(function(r){return r.c+': '+r.n.join(', ')}).join('\n');
-  tb.innerHTML='<div class="panel"><h2>반·학생 명단</h2><p class="muted" style="margin:0">한 줄에 한 반씩, "반 이름: 학생, 학생" 형태로 넣으세요. 학생은 시험 전에 자기 반과 이름을 골라요.</p>'+
+  var txt=store.roster.map(function(r){return r.c+': '+r.n.map(function(n,i){return n+(r.p&&r.p[i]?' '+r.p[i]:'')}).join(', ')}).join('\n');
+  tb.innerHTML='<div class="panel"><h2>반·학생 명단</h2><p class="muted" style="margin:0">한 줄에 한 반씩 "반 이름: 학생 비밀번호, 학생 비밀번호" 형태로 넣으세요. 학생은 닉네임(이름)과 4자리 비밀번호로 로그인해요. 비밀번호를 비워 두면 저장할 때 자동으로 만들어 줘요. 학생 이름은 서로 달라야 로그인할 수 있어요.</p>'+
   '<textarea id="rosIn" rows="10" style="font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px;width:100%" placeholder="중1 A반: 김민준, 이서연, 박지호&#10;초6 B반: 최유나, 정하준">'+esc(txt)+'</textarea>'+
-  '<div class="row"><button class="btn" type="button" id="rosSave">명단 저장</button><span id="rosOut" class="muted"></span></div></div>';
+  '<div class="row"><button class="btn" type="button" id="rosSave">명단 저장</button><button class="btn ghost" type="button" id="rosReload">다시 불러오기</button><span id="rosOut" class="muted"></span></div></div>';
+  document.getElementById('rosReload').onclick=function(){loadRoster(function(){ttRos(tb)})};
   document.getElementById('rosSave').onclick=function(){
     var out=[];document.getElementById('rosIn').value.split('\n').forEach(function(line){var i=line.indexOf(':');if(i<0)i=line.indexOf('：');if(i<0)return;
-      var c=line.slice(0,i).trim(),n=line.slice(i+1).split(/[,，、]/).map(function(x){return x.trim()}).filter(Boolean);if(c&&n.length)out.push({c:c,n:n})});
-    store.roster=out;persist();var ro=document.getElementById('rosOut'),msg=out.length+'개 반, '+out.reduce(function(a,r){return a+r.n.length},0)+'명 저장했어요.';
+      var c=line.slice(0,i).trim(),n=[],pw=[];line.slice(i+1).split(/[,，、]/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){var m=/^(.*\S)\s+(\d{4})$/.exec(x);if(m){n.push(m[1]);pw.push(m[2])}else{n.push(x);pw.push('')}});if(c&&n.length)out.push({c:c,n:n,p:pw})});
+    store.roster=out;var ro=document.getElementById('rosOut'),msg=out.length+'개 반, '+out.reduce(function(a,r){return a+r.n.length},0)+'명 저장했어요.';
     if(!API_URL){ro.textContent=msg;return}
-    ro.textContent='학원 서버에 저장하는 중…';apiPost({action:'saveRoster',pw:S.pw,roster:out}).then(function(res){ro.textContent=res&&res.ok?msg+' 모든 기기에 적용돼요.':'저장하지 못했어요. 다시 시도해 주세요.'}).catch(function(){ro.textContent='서버에 연결하지 못했어요.'})
+    ro.textContent='학원 서버에 저장하는 중…';apiPost({action:'saveRoster',pw:S.pw,roster:out}).then(function(res){ro.textContent=res&&res.ok?msg+' 모든 기기에 적용돼요. 비밀번호를 새로 만든 학생은 아래 "다시 불러오기"로 확인하세요.':'저장하지 못했어요. 다시 시도해 주세요.';if(res&&res.ok){loadRoster(function(){var ta=document.getElementById('rosIn');if(ta)ta.value=store.roster.map(function(r){return r.c+': '+r.n.map(function(n,i){return n+(r.p&&r.p[i]?' '+r.p[i]:'')}).join(', ')}).join('\n')})}}).catch(function(){ro.textContent='서버에 연결하지 못했어요.'})
   };
 }
 function ttSet(tb){
@@ -1501,6 +1529,7 @@ function render(){
   if(!DATA)return;
   var f={home:vHome,vol:vVol,day:vDay,quiz:vQuiz,result:vResult,wrong:vWrong,hist:vHist,teacher:vTeacher,range:vRange,badges:vBadges,rank:vRank,test:vTest}[S.view];
   if(store.mode==='academy'&&!S.user&&['vol','day','quiz','result','wrong','hist','range','badges','rank','test'].indexOf(S.view)>=0){S.view='home';f=vHome}
+  document.body.classList.remove('in-login');
   f();renderTop();try{if(S.view==='quiz'&&S.quiz&&S.quiz.paper)AUDIO.stop();else AUDIO.play(BGM[S.view]||'home')}catch(e){}
   if(S.view!=='quiz')window.scrollTo(0,0);
 }
@@ -1571,18 +1600,36 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  var h='<div class="panel"><div class="haru-hero"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru waving"><i class="ground-shadow"></i></div></div></div>';
-  if(!store.roster.length){app.innerHTML=h;typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
-  var r=S.pickCls?store.roster[S.pickCls-1]:null,ready=!!(r&&S.pickName!=null&&r.n[S.pickName]!=null);
-  h+='<div class="panel loginbox"><span class="eyebrow">Sign in</span><h2>Who is learning today?</h2><label class="muted">1 · My class</label><div class="pickgrid">'+store.roster.map(function(c,i){return '<button type="button" data-pc="'+i+'"'+(S.pickCls===i+1?' class="on"':'')+'>'+esc(c.c)+'<br><small>'+c.n.length+' students</small></button>'}).join('')+'</div>';
-  if(r)h+='<label class="muted">2 · My name</label><div class="pickgrid">'+r.n.map(function(n,i){return '<button type="button" data-pn="'+i+'"'+(S.pickName===i?' class="on"':'')+'>'+esc(n)+'</button>'}).join('')+'</div>';
-  h+='<div class="row" style="justify-content:center"><button class="btn primary" type="button" id="pickGo"'+(ready?'':' disabled')+'>▶ Start</button></div></div>';
+  document.body.classList.add('in-login');
+  var h='<div class="panel" id="loginBox"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><i class="haru-anim" role="img" aria-label="Haru waving"></i><i class="ground-shadow"></i></div></div>'+
+  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">Enter your nickname and password to start!</label>'+
+  '<div class="login-row"><input id="loginName" class="field" placeholder="Nickname" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Nickname">'+
+  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Password (4 digits)" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Password, 4 digits">'+
+  '<button class="btn primary" type="submit">Let\'s Go ▶</button></div><div class="login-msg" id="loginMsg" role="status"></div></form></div>';
   app.innerHTML=h;
-  var msg=!r?'Hi! I\'m <b>Haru</b>. First, pick your class!':(!ready?'<b>'+esc(r.c)+'</b>! Now tap your name.':'Nice to meet you, <b>'+esc(r.n[S.pickName])+'</b>! Tap Start!');
-  if(S.pickSeen){$('#pickBubble').innerHTML=msg}else{S.pickSeen=1;typeIn($('#pickBubble'),msg)}
-  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;S.pickName=null;render()}});
-  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickName=+b.dataset.pn;render()}});
-  var pg=$('#pickGo');if(pg)pg.onclick=function(){if(!ready)return;sfx('start');var n=r.n[S.pickName];S.user={key:r.c+'|'+n,cls:r.c,name:n};S.pickName=null;S.pickSeen=0;loadMine(S.user);go('home')};
+  var m0=S.loginMsg||'';S.loginMsg='';
+  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!')}
+  var pp=$('#loginPin');if(pp&&!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc')))pp.type='password';
+  var nm=$('#loginName'),msg=$('#loginMsg');if(m0)msg.textContent=m0;
+  if(!matchMedia('(pointer: coarse)').matches)nm.focus();
+  function bad(t){sfx('wrong');msg.textContent=t;msg.classList.add('bad');pp.classList.add('nope');setTimeout(function(){pp.classList.remove('nope');msg.classList.remove('bad')},600);pp.value='';try{pp.focus()}catch(e){}busy=false}
+  var busy=false;
+  $('#loginForm').onsubmit=function(e){e.preventDefault();if(busy)return;
+    var name=nm.value.trim().replace(/\s+/g,' '),pin=pp.value.replace(/\D/g,'');
+    if(!name){msg.textContent='Please type your nickname.';return}
+    if(pin.length!==4){msg.textContent='Please type your 4-digit password.';return}
+    if(!API_URL){msg.textContent='This program is not connected to the academy yet. Please ask your teacher.';return}
+    busy=true;msg.textContent='Checking…';msg.classList.remove('bad');
+    apiPost({auth:{name:name,pin:pin}}).then(function(res){
+      if(res&&res.ok&&res.tok){sfx('start');S.user={key:res.cls+'|'+res.name,cls:res.cls,name:res.name,tok:res.tok};S.pickSeen=0;busy=false;loadMine(S.user);flush();go('home');return}
+      var er=res&&res.error;
+      if(er==='locked')return bad('Too many tries. Please wait '+(res.wait||10)+' minutes.');
+      if(er==='nopin')return bad('You do not have a password yet. Please ask your teacher.');
+      if(er==='bad'||er==='login')return bad('Nickname or password is wrong'+(res.left?' ('+res.left+' tries left)':'')+'.');
+      if(er==='unknown action')return bad('The academy server needs an update. Please tell your teacher.');
+      bad('Cannot connect. Please try again later.');
+    }).catch(function(){bad('Please check the internet connection.')});
+  };
 }
 
 /* ---- quiz ---- */
@@ -1866,7 +1913,7 @@ document.getElementById('lnkHist').onclick=function(){go('hist')};
 document.getElementById('lnkTeacher').onclick=function(){go('teacher')};
 applyAudio();
 
-function boot(d){DATA=d;render();if(API_URL){if(store.mode==='academy')loadRoster(function(){if(S.view==='home')render()});flush();setInterval(flush,60000)}}
+function boot(d){DATA=d;render();if(API_URL){flush();setInterval(flush,60000)}}
 if(window.VOCA_DATA)boot(window.VOCA_DATA);
 else fetch('data.json').then(function(r){return r.json()}).then(boot).catch(function(){app.innerHTML='<div class="panel"><p>Could not load the words. Please refresh the page.</p></div>'});
 })();
