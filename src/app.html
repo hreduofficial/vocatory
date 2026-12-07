@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Chewy&family=Fredoka:wght@500;600;700&family=Gaegu:wght@700&family=Gamja+Flower&family=Jua&display=swap">
 <style>
+@font-face{font-family:"Ssurround";src:url(__A_ssur__) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"YgJalnan";src:url(__A_font__) format("woff2");font-weight:400 900;font-display:swap}
 /* Layout: ReengKi GO leaflet look — deep teal page, one big white rounded sheet, colored number pills, sight words highlighted in pink */
 :root{
@@ -544,16 +545,43 @@ body.focus .lvl #lvNext{font-size:14px;white-space:nowrap}
   html body.focus .lvl .stats,html body.focus #lvNext{display:none!important}
   html body.focus .lvl{flex-wrap:nowrap!important;padding:3px 8px!important;margin-bottom:4px!important}
 }
+
+/* ---- login identical to sight-words ---- */
+body.in-login{--f-ui:"Ssurround","YgJalnan","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-read:"Andika","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-hand:"Gaegu","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-num:"Fredoka","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.logobar{justify-content:space-between}
+.brand-logos{display:flex;align-items:center;gap:clamp(5px,1.6vw,18px);min-width:0;flex:1 1 auto;overflow:hidden}
+#brandLogos .lg[alt="HREDU n TECH"]{height:clamp(15px,2.2vw,28px);width:auto;flex:0 1 auto;max-width:100%}
+#musicBtn{position:static;flex:none;display:flex;align-items:center;gap:4px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 11px 4px 8px;font-family:var(--f-num);font-weight:600;font-size:14px;line-height:1;margin-left:0}
+#musicBtn .ic{font-size:17px}
+#musicBtn[aria-pressed="false"]{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);opacity:.8}
+#musicBtn[aria-pressed="false"] .t{text-decoration:line-through}
+@media (max-width:640px){#musicBtn{padding:4px 6px}#musicBtn .t{display:none}.sheet .logobar{--cap:clamp(6px,1.85vw,24px);padding:10px 10px 10px 14px;gap:8px}}
+body.in-login.homev{--x:0}
+.login-haru .bubble{font-size:19px}
+.login-haru .haru-anim{height:230px!important}
+@media (max-height:760px){.login-haru .haru-anim{height:180px!important}}
+.login-form{max-width:460px!important}
+.login-row .field{font-size:24px;padding:12px 16px}
+.login-h{font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body.in-login header.top{display:none}html body .login-haru{gap:4px;margin-bottom:4px}html body .login-haru .bubble{font-size:16px;padding:8px 12px}html body .login-haru .haru-anim{height:min(180px,24dvh)!important}html body .login-h{font-size:21px;margin:2px 0 8px}}
+body.in-login footer.foot{display:none!important}
+html body .login-row .field{font-size:24px;padding:12px 16px}
+html body .login-h{font-family:var(--f-ui);font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body .login-h{font-size:21px;margin:2px 0 8px}}
+.login-row input#loginName,.login-row input#loginPin{font-size:24px;padding:12px 16px;border-radius:999px;text-align:center;font-family:var(--f-ui)}
+.login-row input#loginName:focus-visible,.login-row input#loginPin:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#loginBox{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+@media (max-width:480px) and (orientation:portrait){html body .sheet .logobar{padding:9px 10px 9px 14px}html body #loginBox{padding:0 10px!important}html body .login-haru{margin:8px 0 -12px}}
 </style>
 
 <canvas id="fx"></canvas>
 <div class="wrap">
 <div class="sheet">
-<div class="logobar" aria-label="ReengKi, TEENZ, PYL"><img src="__A_logo_reengki__" alt="ReengKi" class="lg"><i class="sep"></i><img src="__A_logo_teenz__" alt="TEENZ" class="lg"><i class="sep"></i><img src="__A_logo_pyl__" alt="PYL" class="lg"><b class="brand-name">화성직영어학원</b><button class="bgm" id="musicBtn" type="button" aria-pressed="true" title="Music on/off"><span class="ic">🎵</span>BGM</button></div>
+<div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"><img src="__A_hredu_svg__" alt="HREDU n TECH" class="lg"></div><button class="bgm" id="musicBtn" type="button" aria-pressed="true" title="배경음악 켜기/끄기" aria-label="배경음악 켜기/끄기"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
   <header class="top">
     <div class="brand">
-      <div class="eyebrow">VOCATORY WORD PROGRAM : VOCA 1–10</div>
-      <h1>VOCATORY <em>VOCA</em></h1>
+      <div class="eyebrow">VOCATORY 학습 프로그램 : 보카토리 1~10호</div>
+      <h1><em>Vocatory</em> For Everyone</h1>
       <small id="who">Learn the words, level up with tests!</small>
     </div>
   </header>
@@ -1416,7 +1444,7 @@ function render(){
   if(store.mode==='academy'&&!S.user&&['vol','day','quiz','result','wrong','hist','range','badges','rank'].indexOf(S.view)>=0){S.view='home';f=vHome}
   document.body.classList.remove('in-login');
   document.body.classList.toggle('focus',S.view==='quiz');
-  document.body.classList.toggle('homev',S.view==='home');
+  document.body.classList.toggle('homev',S.view==='home'&&!document.body.classList.contains('in-login'));
   f();document.body.dataset.fit=(S.view==='quiz'||S.view==='home'||document.body.classList.contains('in-login'))?'1':'';fitSoon();renderTop();try{AUDIO.play(BGM[S.view]||'home')}catch(e){}
   if(S.view!=='quiz')window.scrollTo(0,0);
 }
@@ -1487,7 +1515,7 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  document.body.classList.add('in-login');
+  document.body.classList.add('in-login');document.body.classList.remove('homev');
   var h='<div class="panel" id="loginBox"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><i class="haru-anim" role="img" aria-label="Haru waving"></i><i class="ground-shadow"></i></div></div>'+
   '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">닉네임과 비밀번호 쓰고 학습 시작!</label>'+
   '<div class="login-row"><input id="loginName" class="field" placeholder="닉네임" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="닉네임">'+
@@ -1495,7 +1523,7 @@ function vPick(){
   '<button class="btn primary" type="submit">Let\'s Go ▶</button></div><div class="login-msg" id="loginMsg" role="status"></div></form></div>';
   app.innerHTML=h;
   var m0=S.loginMsg||'';S.loginMsg='';
-  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!')}
+  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m Haru 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m Haru 👋<br>Type your nickname and password!')}
   var pp=$('#loginPin');if(pp&&!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc')))pp.type='password';
   var nm=$('#loginName'),msg=$('#loginMsg');if(m0)msg.textContent=m0;
   if(!matchMedia('(pointer: coarse)').matches)nm.focus();
