@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Chewy&family=Fredoka:wght@500;600;700&family=Gaegu:wght@700&family=Gamja+Flower&family=Jua&display=swap">
 <style>
+@font-face{font-family:"Ssurround";src:url(__A_ssur__) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"YgJalnan";src:url(__A_font__) format("woff2");font-weight:400 900;font-display:swap}
 /* Layout: ReengKi GO leaflet look — deep teal page, one big white rounded sheet, colored number pills, sight words highlighted in pink */
 :root{
@@ -642,13 +643,15 @@ body.in-login .stats,body.in-login .lvl,body.in-login #mainTabs,body.in-login #w
 .login-haru{display:grid;justify-items:center;gap:6px;margin:4px 0 4px}
 .login-haru .bubble{font-size:19px;padding:18px 14px 8px;margin-top:14px}
 .login-haru .haru-stand{display:grid;justify-items:center}
-.login-haru .haru-anim{display:block;height:min(230px,27dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
+.login-haru .haru-anim{display:block;height:min(180px,24dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
 @keyframes haruWave{from{background-position:0 0}to{background-position:103.448% 0}}
 .login-form{display:grid;justify-items:center;gap:10px;margin:6px auto 4px;max-width:460px;width:100%;box-sizing:border-box}
 .login-h{text-align:center;font-family:var(--f-display);font-size:23px;margin:2px 0 6px;color:var(--ink)}
-.login-row{display:flex;flex-direction:column;gap:10px;width:100%}
-.login-row .field{width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
-.login-row .btn.primary{width:100%;font-size:21px;padding:12px 22px}
+.login-row{display:flex;flex-direction:row;gap:10px;width:100%}
+.login-row .field{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
+.login-row .btn.primary{font-size:21px;padding:12px 22px;white-space:nowrap}
+@media (max-width:480px){.login-row{flex-direction:column}.login-row .btn.primary{width:100%}}
+.login-form{max-width:560px}
 .login-row #loginPin{-webkit-text-security:disc}
 .login-row #loginPin:not(:placeholder-shown){letter-spacing:.2em}
 .login-msg{min-height:1.4em;color:var(--pink);font-size:17px;text-align:center}
@@ -708,17 +711,44 @@ body.focus .lvl #lvNext{font-size:14px;white-space:nowrap}
   html body.focus .lvl .stats,html body.focus #lvNext{display:none!important}
   html body.focus .lvl{flex-wrap:nowrap!important;padding:3px 8px!important;margin-bottom:4px!important}
 }
+
+/* ---- login identical to sight-words ---- */
+body.in-login{--f-ui:"Ssurround","YgJalnan","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-read:"Andika","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-hand:"Gaegu","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-num:"Fredoka","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.logobar{justify-content:space-between}
+.brand-logos{display:flex;align-items:center;gap:clamp(5px,1.6vw,18px);min-width:0;flex:1 1 auto;overflow:hidden}
+#brandLogos .lg[alt="HREDU n TECH"]{height:clamp(15px,2.2vw,28px);width:auto;flex:0 1 auto;max-width:100%}
+#musicBtn{position:static;flex:none;display:flex;align-items:center;gap:4px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 11px 4px 8px;font-family:var(--f-num);font-weight:600;font-size:14px;line-height:1;margin-left:0}
+#musicBtn .ic{font-size:17px}
+#musicBtn[aria-pressed="false"]{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);opacity:.8}
+#musicBtn[aria-pressed="false"] .t{text-decoration:line-through}
+@media (max-width:640px){#musicBtn{padding:4px 6px}#musicBtn .t{display:none}.sheet .logobar{--cap:clamp(6px,1.85vw,24px);padding:10px 10px 10px 14px;gap:8px}}
+body.in-login.homev{--x:0}
+.login-haru .bubble{font-size:19px}
+.login-haru .haru-anim{height:230px!important}
+@media (max-height:760px){.login-haru .haru-anim{height:180px!important}}
+.login-form{max-width:460px!important}
+.login-row .field{font-size:24px;padding:12px 16px}
+.login-h{font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body.in-login header.top{display:none}html body .login-haru{gap:4px;margin-bottom:4px}html body .login-haru .bubble{font-size:16px;padding:8px 12px}html body .login-haru .haru-anim{height:min(180px,24dvh)!important}html body .login-h{font-size:21px;margin:2px 0 8px}}
+body.in-login footer.foot{display:none!important}
+html body .login-row .field{font-size:24px;padding:12px 16px}
+html body .login-h{font-family:var(--f-ui);font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body .login-h{font-size:21px;margin:2px 0 8px}}
+.login-row input#loginName,.login-row input#loginPin{font-size:24px;padding:12px 16px;border-radius:999px;text-align:center;font-family:var(--f-ui)}
+.login-row input#loginName:focus-visible,.login-row input#loginPin:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#loginBox{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+@media (max-width:480px) and (orientation:portrait){html body .sheet .logobar{padding:9px 10px 9px 14px}html body #loginBox{padding:0 10px!important}html body .login-haru{margin:8px 0 -12px}}
 </style>
 
 <canvas id="fx"></canvas>
 <div class="wrap">
 <div class="sheet">
-<div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"></div><div class="brand-name" id="brandName"></div><button id="musicBtn" type="button" aria-pressed="true" title="Music on/off" aria-label="Music on/off"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
+<div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"><img src="__A_hredu_svg__" alt="HREDU n TECH" class="lg"></div><button class="bgm" id="musicBtn" type="button" aria-pressed="true" title="배경음악 켜기/끄기" aria-label="배경음악 켜기/끄기"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
   <header class="top">
     <div class="brand">
-      <div class="eyebrow">VOCATORY WORD PROGRAM : VOCA 1–10</div>
-      <h1><em>VOCATORY</em> VOCA</h1>
-      <small id="who">Learn the words, then take the test!</small>
+      <div class="eyebrow">VOCATORY 학습 프로그램 : 보카토리 1~10호</div>
+      <h1><em>Vocatory</em> For Everyone</h1>
+      <small id="who">Learn the words, level up with tests!</small>
     </div>
     <div class="navbtns">
       <button class="stat" id="homeTopBtn" type="button" hidden title="Back to the start"><span class="ic">🏠</span>Home</button>
@@ -742,7 +772,7 @@ body.focus .lvl #lvNext{font-size:14px;white-space:nowrap}
 <div class="toast" id="toast" hidden></div>
 <script>
 /* ===== Academy info: to use this for another academy, change only this block ===== */
-const ACADEMY = { name: "화성직영어학원", logos: [{ src: "__A_logo_reengki__", alt: "ReengKi" }, { src: "__A_logo_teenz__", alt: "TEENZ" }, { src: "__A_logo_pyl__", alt: "PYL" }] };
+const ACADEMY = { name: "", logos: [{ src: "__A_hredu_svg__", alt: "HREDU n TECH" }] };
 const HARU = { stand: "__A_h_stand__", wave: "__A_h_wave__", fly: "__A_h_fly__", peek_s: "__A_h_peek_s__", peek_w: "__A_h_peek_w__", face: "__A_h_face__" };
 /* ===== Audio: original chiptune-style BGM per page + game SFX, all synthesized with WebAudio (no files, no lyrics) ===== */
 const AUDIO = (function () {
@@ -1554,7 +1584,7 @@ function award(id){var u=UB();if(u.badges.indexOf(id)>=0)return;u.badges.push(id
 function renderBrand(){
   var name=ACADEMY.name||'',logos=ACADEMY.logos||[];
   $('#brandLogos').innerHTML=logos.map(function(l,i){return (i?'<i class="sep"></i>':'')+'<img src="'+esc(l.src)+'" alt="'+esc(l.alt||'logo')+'" class="lg">'}).join('');
-  var n=$('#brandName');n.textContent=name;$('#brandBar').setAttribute('aria-label',name);
+  var n=$('#brandName');if(n)n.textContent=name;$('#brandBar').setAttribute('aria-label',name||'HR Edu n Tech');
 }
 function renderTop(extraXP){
   var on=!(store.mode==='academy'&&!S.user);
@@ -1584,7 +1614,7 @@ function render(){
   if(store.mode==='academy'&&!S.user&&['vol','day','quiz','result','wrong','hist','range','badges','rank','test'].indexOf(S.view)>=0){S.view='home';f=vHome}
   document.body.classList.remove('in-login');
   document.body.classList.toggle('focus',S.view==='quiz'&&!(S.quiz&&S.quiz.paper));
-  document.body.classList.toggle('homev',S.view==='home');
+  document.body.classList.toggle('homev',S.view==='home'&&!document.body.classList.contains('in-login'));
   var PP=!!(S.view==='quiz'&&S.quiz&&S.quiz.paper);
   f();document.body.dataset.fit=(!PP&&(S.view==='quiz'||S.view==='home'||document.body.classList.contains('in-login')))?'1':'';fitSoon();renderTop();try{if(PP)AUDIO.stop();else AUDIO.play(BGM[S.view]||'home')}catch(e){}
   if(S.view!=='quiz')window.scrollTo(0,0);
@@ -1656,15 +1686,15 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  document.body.classList.add('in-login');
+  document.body.classList.add('in-login');document.body.classList.remove('homev');
   var h='<div class="panel" id="loginBox"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><i class="haru-anim" role="img" aria-label="Haru waving"></i><i class="ground-shadow"></i></div></div>'+
-  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">Enter your nickname and password to start!</label>'+
-  '<div class="login-row"><input id="loginName" class="field" placeholder="Nickname" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Nickname">'+
-  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Password (4 digits)" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Password, 4 digits">'+
+  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">닉네임과 비밀번호 쓰고 학습 시작!</label>'+
+  '<div class="login-row"><input id="loginName" class="field" placeholder="닉네임" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="닉네임">'+
+  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="비밀번호 4자리">'+
   '<button class="btn primary" type="submit">Let\'s Go ▶</button></div><div class="login-msg" id="loginMsg" role="status"></div></form></div>';
   app.innerHTML=h;
   var m0=S.loginMsg||'';S.loginMsg='';
-  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m <b>Haru</b> 👋<br>Type your nickname and password!')}
+  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m Haru 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m Haru 👋<br>Type your nickname and password!')}
   var pp=$('#loginPin');if(pp&&!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc')))pp.type='password';
   var nm=$('#loginName'),msg=$('#loginMsg');if(m0)msg.textContent=m0;
   if(!matchMedia('(pointer: coarse)').matches)nm.focus();
@@ -1672,19 +1702,19 @@ function vPick(){
   var busy=false;
   $('#loginForm').onsubmit=function(e){e.preventDefault();if(busy)return;
     var name=nm.value.trim().replace(/\s+/g,' '),pin=pp.value.replace(/\D/g,'');
-    if(!name){msg.textContent='Please type your nickname.';return}
-    if(pin.length!==4){msg.textContent='Please type your 4-digit password.';return}
-    if(!API_URL){msg.textContent='This program is not connected to the academy yet. Please ask your teacher.';return}
-    busy=true;msg.textContent='Checking…';msg.classList.remove('bad');
+    if(!name){msg.textContent='닉네임을 써 주세요.';return}
+    if(pin.length!==4){msg.textContent='비밀번호 4자리 숫자를 써 주세요.';return}
+    if(!API_URL){msg.textContent='학원 기록 서버가 아직 연결되지 않았어요. 선생님께 말해 주세요.';return}
+    busy=true;msg.textContent='확인하는 중이에요…';msg.classList.remove('bad');
     apiPost({auth:{name:name,pin:pin}}).then(function(res){
       if(res&&res.ok&&res.tok){sfx('start');S.user={key:res.cls+'|'+res.name,cls:res.cls,name:res.name,tok:res.tok};S.pickSeen=0;busy=false;loadMine(S.user);flush();go('home');return}
       var er=res&&res.error;
-      if(er==='locked')return bad('Too many tries. Please wait '+(res.wait||10)+' minutes.');
-      if(er==='nopin')return bad('You do not have a password yet. Please ask your teacher.');
-      if(er==='bad'||er==='login')return bad('Nickname or password is wrong'+(res.left?' ('+res.left+' tries left)':'')+'.');
-      if(er==='unknown action')return bad('The academy server needs an update. Please tell your teacher.');
-      bad('Cannot connect. Please try again later.');
-    }).catch(function(){bad('Please check the internet connection.')});
+      if(er==='locked')return bad('여러 번 틀려서 '+(res.wait||10)+'분 동안 막혔어요. 잠시 뒤에 다시 해 주세요.');
+      if(er==='nopin')return bad('아직 비밀번호가 없어요. 선생님께 말해 주세요.');
+      if(er==='bad'||er==='login')return bad('닉네임이나 비밀번호가 맞지 않아요'+(res.left?' ('+res.left+'번 남았어요)':''));
+      if(er==='unknown action')return bad('학원 기록 서버가 아직 예전 버전이에요. 선생님께 말해 주세요.');
+      bad('연결이 잘 안 돼요. 잠시 뒤에 다시 해 주세요.');
+    }).catch(function(){bad('인터넷 연결을 확인해 주세요.')});
   };
 }
 
