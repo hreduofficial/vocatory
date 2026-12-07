@@ -476,13 +476,15 @@ body.in-login .stats,body.in-login .lvl,body.in-login #mainTabs,body.in-login #w
 .login-haru{display:grid;justify-items:center;gap:6px;margin:4px 0 4px}
 .login-haru .bubble{font-size:19px;padding:18px 14px 8px;margin-top:14px}
 .login-haru .haru-stand{display:grid;justify-items:center}
-.login-haru .haru-anim{display:block;height:min(230px,27dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
+.login-haru .haru-anim{display:block;height:min(180px,24dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
 @keyframes haruWave{from{background-position:0 0}to{background-position:103.448% 0}}
 .login-form{display:grid;justify-items:center;gap:10px;margin:6px auto 4px;max-width:460px;width:100%;box-sizing:border-box}
 .login-h{text-align:center;font-family:var(--f-display);font-size:23px;margin:2px 0 6px;color:var(--ink)}
-.login-row{display:flex;flex-direction:column;gap:10px;width:100%}
-.login-row .field{width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
-.login-row .btn.primary{width:100%;font-size:21px;padding:12px 22px}
+.login-row{display:flex;flex-direction:row;gap:10px;width:100%}
+.login-row .field{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
+.login-row .btn.primary{font-size:21px;padding:12px 22px;white-space:nowrap}
+@media (max-width:480px){.login-row{flex-direction:column}.login-row .btn.primary{width:100%}}
+.login-form{max-width:560px}
 .login-row #loginPin{-webkit-text-security:disc}
 .login-row #loginPin:not(:placeholder-shown){letter-spacing:.2em}
 .login-msg{min-height:1.4em;color:var(--pink);font-size:17px;text-align:center}
@@ -1487,9 +1489,9 @@ function vHome(){
 function vPick(){
   document.body.classList.add('in-login');
   var h='<div class="panel" id="loginBox"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><i class="haru-anim" role="img" aria-label="Haru waving"></i><i class="ground-shadow"></i></div></div>'+
-  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">Enter your nickname and password to start!</label>'+
-  '<div class="login-row"><input id="loginName" class="field" placeholder="Nickname" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Nickname">'+
-  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Password (4 digits)" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Password, 4 digits">'+
+  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">닉네임과 비밀번호 쓰고 학습 시작!</label>'+
+  '<div class="login-row"><input id="loginName" class="field" placeholder="닉네임" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="닉네임">'+
+  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="비밀번호 4자리">'+
   '<button class="btn primary" type="submit">Let\'s Go ▶</button></div><div class="login-msg" id="loginMsg" role="status"></div></form></div>';
   app.innerHTML=h;
   var m0=S.loginMsg||'';S.loginMsg='';
@@ -1501,19 +1503,19 @@ function vPick(){
   var busy=false;
   $('#loginForm').onsubmit=function(e){e.preventDefault();if(busy)return;
     var name=nm.value.trim().replace(/\s+/g,' '),pin=pp.value.replace(/\D/g,'');
-    if(!name){msg.textContent='Please type your nickname.';return}
-    if(pin.length!==4){msg.textContent='Please type your 4-digit password.';return}
-    if(!API_URL){msg.textContent='This program is not connected to the academy yet. Please ask your teacher.';return}
-    busy=true;msg.textContent='Checking…';msg.classList.remove('bad');
+    if(!name){msg.textContent='닉네임을 써 주세요.';return}
+    if(pin.length!==4){msg.textContent='비밀번호 4자리 숫자를 써 주세요.';return}
+    if(!API_URL){msg.textContent='학원 기록 서버가 아직 연결되지 않았어요. 선생님께 말해 주세요.';return}
+    busy=true;msg.textContent='확인하는 중이에요…';msg.classList.remove('bad');
     apiPost({auth:{name:name,pin:pin}}).then(function(res){
       if(res&&res.ok&&res.tok){sfx('start');S.user={key:res.cls+'|'+res.name,cls:res.cls,name:res.name,tok:res.tok};S.pickSeen=0;busy=false;loadMine(S.user);flush();go('home');return}
       var er=res&&res.error;
-      if(er==='locked')return bad('Too many tries. Please wait '+(res.wait||10)+' minutes.');
-      if(er==='nopin')return bad('You do not have a password yet. Please ask your teacher.');
-      if(er==='bad'||er==='login')return bad('Nickname or password is wrong'+(res.left?' ('+res.left+' tries left)':'')+'.');
-      if(er==='unknown action')return bad('The academy server needs an update. Please tell your teacher.');
-      bad('Cannot connect. Please try again later.');
-    }).catch(function(){bad('Please check the internet connection.')});
+      if(er==='locked')return bad('여러 번 틀려서 '+(res.wait||10)+'분 동안 막혔어요. 잠시 뒤에 다시 해 주세요.');
+      if(er==='nopin')return bad('아직 비밀번호가 없어요. 선생님께 말해 주세요.');
+      if(er==='bad'||er==='login')return bad('닉네임이나 비밀번호가 맞지 않아요'+(res.left?' ('+res.left+'번 남았어요)':''));
+      if(er==='unknown action')return bad('학원 기록 서버가 아직 예전 버전이에요. 선생님께 말해 주세요.');
+      bad('연결이 잘 안 돼요. 잠시 뒤에 다시 해 주세요.');
+    }).catch(function(){bad('인터넷 연결을 확인해 주세요.')});
   };
 }
 
