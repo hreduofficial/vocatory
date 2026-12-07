@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Chewy&family=Fredoka:wght@500;600;700&family=Gaegu:wght@700&family=Gamja+Flower&family=Jua&display=swap">
 <style>
+@font-face{font-family:"Ssurround";src:url(__A_ssur__) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"YgJalnan";src:url(__A_font__) format("woff2");font-weight:400 900;font-display:swap}
 /* Layout: ReengKi GO leaflet look — deep teal page, one big white rounded sheet, colored number pills, sight words highlighted in pink */
 :root{
@@ -632,17 +633,122 @@ body.paper .lvl,body.paper .tabs,body.paper .top,body.paper .foot{display:none}
 .pickgrid button.on small{color:#fff;opacity:.9}
 .pickgrid small{font-size:14px;color:var(--muted)}
 .btn:disabled{opacity:.45;box-shadow:none}
+
+/* ---- login (same layout as the sight-words program) ---- */
+.logobar .brand-name{font-family:var(--f-display);color:#fff;font-size:clamp(15px,3.6vw,22px);white-space:nowrap;letter-spacing:.01em}
+.logobar .bgm{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 10px;font-family:var(--f-num);font-weight:600;font-size:13px;box-shadow:none}
+.logobar .bgm[aria-pressed="false"]{opacity:.55}
+.logobar .bgm .ic{font-size:14px}
+body.in-login .stats,body.in-login .lvl,body.in-login #mainTabs,body.in-login #who,body.in-login .login-haru .ground-shadow{display:none!important}
+.login-haru{display:grid;justify-items:center;gap:6px;margin:4px 0 4px}
+.login-haru .bubble{font-size:19px;padding:18px 14px 8px;margin-top:14px}
+.login-haru .haru-stand{display:grid;justify-items:center}
+.login-haru .haru-anim{display:block;height:min(180px,24dvh);aspect-ratio:220/300;background-image:url(__A_h_wave_sprite__);background-repeat:no-repeat;background-size:3000% 100%;animation:haruWave 3s steps(30) infinite;filter:drop-shadow(0 10px 8px rgba(14,109,98,.2))}
+@keyframes haruWave{from{background-position:0 0}to{background-position:103.448% 0}}
+.login-form{display:grid;justify-items:center;gap:10px;margin:6px auto 4px;max-width:460px;width:100%;box-sizing:border-box}
+.login-h{text-align:center;font-family:var(--f-display);font-size:23px;margin:2px 0 6px;color:var(--ink)}
+.login-row{display:flex;flex-direction:row;gap:10px;width:100%}
+.login-row .field{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:24px;padding:12px 16px;text-align:center}
+.login-row .btn.primary{font-size:21px;padding:12px 22px;white-space:nowrap}
+@media (max-width:480px){.login-row{flex-direction:column}.login-row .btn.primary{width:100%}}
+.login-form{max-width:560px}
+.login-row #loginPin{-webkit-text-security:disc}
+.login-row #loginPin:not(:placeholder-shown){letter-spacing:.2em}
+.login-msg{min-height:1.4em;color:var(--pink);font-size:17px;text-align:center}
+.login-msg.bad{font-size:20px;font-family:var(--f-display);animation:nope .4s}
+.field.nope{border-color:var(--pink)!important}
+@keyframes nope{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* ---- sizing + responsive layout (same as the MOSA program) ---- */
+.stats .stat{font-size:21px;padding:7px 15px 7px 11px;box-shadow:0 4px 0 rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.45)}
+.stats .stat .ic{font-size:22px}
+.lvl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:8px;font-size:17px;color:var(--muted);margin:-2px 0 16px;padding:10px 16px;border-radius:18px;background:linear-gradient(90deg,#e9f7f4,#fdeef5);box-shadow:inset 0 0 0 2px var(--rule)}
+.lvl b{color:var(--teal-deep);white-space:nowrap;font-size:22px}
+.lvl .bar{height:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--rule),inset 0 2px 4px rgba(0,0,0,.08);flex:1 1 140px;min-width:140px}
+.lvl .bar i{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 8px,transparent 8px 16px),linear-gradient(90deg,var(--teal),var(--pink));box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);border-radius:99px;min-width:12px}
+.lvl #lvNext{flex:0 1 auto}
+.lvl .stats{flex:none;flex-wrap:nowrap;gap:8px;margin-left:auto}
+@media (max-width:640px){.lvl{padding:8px 10px;gap:8px}.lvl b{font-size:17px}#lvNext{font-size:13px}.lvl .bar{height:14px}.stats .stat{font-size:19px;padding:6px 13px 6px 9px}.stats .stat .ic{font-size:20px}.lvl .stats{margin-left:0;width:100%;justify-content:center;margin-top:2px}}
+@media (max-width:420px){.lvl .stats{gap:4px}.lvl .stats .stat{flex:1 1 0;min-width:0;padding:5px 6px;gap:4px;font-size:16px;justify-content:center}}
+@media (min-width:900px){.wrap{max-width:1240px}}
+body.in-login .lvl{display:none!important}
+body.focus .top,body.focus #mainTabs{display:none}
+body.focus .lvl{margin-bottom:10px;padding:6px 14px;flex-wrap:wrap}
+body.focus .lvl .bar{min-width:60px;flex:1 1 60px}
+body.focus .lvl #lvNext{font-size:14px;white-space:nowrap}
+@media (min-width:900px){
+  body.homev .top{padding-bottom:8px;margin-bottom:10px}
+  body.homev .brand h1{font-size:34px}
+  body.homev .eyebrow{font-size:12px}
+  body.homev .lvl{flex-wrap:nowrap;padding:6px 16px;margin-bottom:10px}
+  body.homev .hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+  body.homev .haru-hero .haru-img{height:min(250px,calc(100vh - 470px));min-height:150px}
+  body.homev .hero h2{font-size:clamp(30px,2.75vw,46px)}
+  body.homev .hero p{font-size:19px}
+  body.homev .vols{grid-template-columns:repeat(5,minmax(0,1fr))}
+  body.focus .qwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);grid-template-areas:"head head" "stage ans" "stage fb";column-gap:24px;align-items:start}
+  body.focus .qwrap .qhead{grid-area:head}
+  body.focus .qwrap .stage{grid-area:stage;max-width:min(680px,calc(177.778vh - 546.667px));width:100%;justify-self:end}
+  body.focus .qwrap .answers,body.focus .qwrap .typed{grid-area:ans;grid-template-columns:1fr;margin-top:calc(var(--ph,150px)*.8 + 10px);gap:10px}
+  body.focus .qwrap .answers .ans{min-height:0;padding-top:12px;padding-bottom:12px}
+  body.focus .qwrap .feedback{grid-area:fb}
+  body.focus .qwrap .sentence{margin-top:6px;margin-bottom:6px}
+}
+@media (min-width:900px) and (max-height:820px){
+  body.focus .qwrap .stage{--ph:104px;padding-top:calc(var(--ph)*.8);max-width:min(620px,calc(177.778vh - 681.111px))}
+  body.focus .qwrap .answers .ans{padding-top:8px;padding-bottom:8px}
+  body.focus .qwrap{grid-template-columns:auto minmax(260px,1fr)}
+  body.focus .qwrap .answers,body.focus .qwrap .typed{margin-top:89px}
+  body.focus .qwrap .sentence{font-size:clamp(26px,3.6vh,34px)}
+  body.focus .qwrap .peek-bubble{font-size:14.5px;line-height:1.35}
+  body.focus .logobar{padding-top:6px;padding-bottom:6px}
+}
+@media (max-width:480px){.wrap{padding-left:8px;padding-right:8px;padding-top:8px}.sheet{padding:12px 10px 16px;border-radius:20px}}
+@media (max-width:480px) and (orientation:portrait){
+  html body .wrap{padding:4px!important}
+  html body .sheet{padding:8px 8px 10px;border-radius:16px;min-height:calc(100dvh - 8px);display:flex;flex-direction:column}
+  html body .sheet .logobar{padding:6px 8px 6px 10px;margin-bottom:6px;border-radius:12px}
+  html body.focus .lvl .stats,html body.focus #lvNext{display:none!important}
+  html body.focus .lvl{flex-wrap:nowrap!important;padding:3px 8px!important;margin-bottom:4px!important}
+}
+
+/* ---- login identical to sight-words ---- */
+body.in-login{--f-ui:"Ssurround","YgJalnan","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-read:"Andika","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-hand:"Gaegu","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-num:"Fredoka","Ssurround","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.logobar{justify-content:space-between}
+.brand-logos{display:flex;align-items:center;gap:clamp(5px,1.6vw,18px);min-width:0;flex:1 1 auto;overflow:hidden}
+#brandLogos .lg[alt="HREDU n TECH"]{height:clamp(15px,2.2vw,28px);width:auto;flex:0 1 auto;max-width:100%}
+#musicBtn{position:static;flex:none;display:flex;align-items:center;gap:4px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 11px 4px 8px;font-family:var(--f-num);font-weight:600;font-size:14px;line-height:1;margin-left:0}
+#musicBtn .ic{font-size:17px}
+#musicBtn[aria-pressed="false"]{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);opacity:.8}
+#musicBtn[aria-pressed="false"] .t{text-decoration:line-through}
+@media (max-width:640px){#musicBtn{padding:4px 6px}#musicBtn .t{display:none}.sheet .logobar{--cap:clamp(6px,1.85vw,24px);padding:10px 10px 10px 14px;gap:8px}}
+body.in-login.homev{--x:0}
+.login-haru .bubble{font-size:19px}
+.login-haru .haru-anim{height:230px!important}
+@media (max-height:760px){.login-haru .haru-anim{height:180px!important}}
+.login-form{max-width:460px!important}
+.login-row .field{font-size:24px;padding:12px 16px}
+.login-h{font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body.in-login header.top{display:none}html body .login-haru{gap:4px;margin-bottom:4px}html body .login-haru .bubble{font-size:16px;padding:8px 12px}html body .login-haru .haru-anim{height:min(180px,24dvh)!important}html body .login-h{font-size:21px;margin:2px 0 8px}}
+body.in-login footer.foot{display:none!important}
+html body .login-row .field{font-size:24px;padding:12px 16px}
+html body .login-h{font-family:var(--f-ui);font-size:26px;margin:4px 0 14px}
+@media (max-width:480px) and (orientation:portrait){html body .login-h{font-size:21px;margin:2px 0 8px}}
+.login-row input#loginName,.login-row input#loginPin{font-size:24px;padding:12px 16px;border-radius:999px;text-align:center;font-family:var(--f-ui)}
+.login-row input#loginName:focus-visible,.login-row input#loginPin:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#loginBox{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+@media (max-width:480px) and (orientation:portrait){html body .sheet .logobar{padding:9px 10px 9px 14px}html body #loginBox{padding:0 10px!important}html body .login-haru{margin:8px 0 -12px}}
 </style>
 
 <canvas id="fx"></canvas>
 <div class="wrap">
 <div class="sheet">
-<div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"></div><div class="brand-name" id="brandName"></div><button id="musicBtn" type="button" aria-pressed="true" title="Music on/off" aria-label="Music on/off"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
+<div class="logobar" id="brandBar"><div class="brand-logos" id="brandLogos"><img src="__A_hredu_svg__" alt="HREDU n TECH" class="lg"></div><button class="bgm" id="musicBtn" type="button" aria-pressed="true" title="배경음악 켜기/끄기" aria-label="배경음악 켜기/끄기"><span class="ic">🎵</span><span class="t">BGM</span></button></div>
   <header class="top">
     <div class="brand">
-      <div class="eyebrow">VOCATORY WORD PROGRAM : VOCA 1–10 · SIGHT WORDS 6–10</div>
-      <h1><em>VOCATORY</em> VOCA</h1>
-      <small id="who">Learn the words, then take the test!</small>
+      <div class="eyebrow">VOCATORY 학습 프로그램 : 보카토리 1~10호 · 사이트워드 6~10권</div>
+      <h1><em>Vocatory</em> For Everyone</h1>
+      <small id="who">Learn the words, level up with tests!</small>
     </div>
     <div class="navbtns">
       <button class="stat" id="homeTopBtn" type="button" hidden title="Back to the start"><span class="ic">🏠</span>Home</button>
@@ -666,7 +772,7 @@ body.paper .lvl,body.paper .tabs,body.paper .top,body.paper .foot{display:none}
 <div class="toast" id="toast" hidden></div>
 <script>
 /* ===== Academy info: to use this for another academy, change only this block ===== */
-const ACADEMY = { name: "화성직영어학원", logos: [{ src: "__A_logo_reengki__", alt: "ReengKi" }, { src: "__A_logo_teenz__", alt: "TEENZ" }, { src: "__A_logo_pyl__", alt: "PYL" }] };
+const ACADEMY = { name: "", logos: [{ src: "__A_hredu_svg__", alt: "HREDU n TECH" }] };
 const HARU = { stand: "__A_h_stand__", wave: "__A_h_wave__", fly: "__A_h_fly__", peek_s: "__A_h_peek_s__", peek_w: "__A_h_peek_w__", face: "__A_h_face__" };
 /* ===== Audio: original chiptune-style BGM per page + game SFX, all synthesized with WebAudio (no files, no lyrics) ===== */
 const AUDIO = (function () {
@@ -855,8 +961,8 @@ var TYPE_NAME={m:'Word → Meaning',s:'Meaning → Spell it',d:'Definition → W
 var mem={};
 function load(k,def){try{var v=localStorage.getItem('voca.'+k);return v?JSON.parse(v):def}catch(e){return k in mem?mem[k]:def}}
 function save(k,v){mem[k]=v;try{localStorage.setItem('voca.'+k,JSON.stringify(v))}catch(e){}}
-var store={mode:load('mode','personal'),pin:load('pin','0000'),roster:load('roster',[]),users:load('users',{}),name:load('name',''),me:{prog:load('prog',{}),wrong:load('wrong',{})},hist:load('hist',[])};
-function persist(){save('mode',store.mode);save('pin',store.pin);save('roster',store.roster);save('users',store.users);save('name',store.name);save('prog',store.me.prog);save('wrong',store.me.wrong);save('hist',store.hist.slice(-5000))}
+var store={mode:load('mode','personal'),pin:load('pin','0000'),roster:[],users:load('users',{}),name:load('name',''),me:{prog:load('prog',{}),wrong:load('wrong',{})},hist:load('hist',[])};
+function persist(){save('mode',store.mode);save('pin',store.pin);save('users',store.users);save('name',store.name);save('prog',store.me.prog);save('wrong',store.me.wrong);save('hist',store.hist.slice(-5000))}
 var GUEST={prog:{},wrong:{}};
 function U(){if(store.mode!=='academy')return store.me;if(!S.user)return GUEST;var u=store.users[S.user.key];if(!u)u=store.users[S.user.key]={prog:{},wrong:{}};return u}
 var API_URL=''; /*API_URL*/
@@ -868,14 +974,18 @@ function apiPost(body){return fetch(API_URL,{method:'POST',headers:{'Content-Typ
 var flushing=false;
 function flush(cb){
   if(!API_URL||flushing||!store.outbox.length){if(cb)cb(!store.outbox.length);return}
-  flushing=true;var batch=store.outbox.slice(0,30);
-  apiPost({action:'result',results:batch}).then(function(res){flushing=false;
+  var me=S.user;if(store.mode==='academy'&&(!me||!me.tok)){if(cb)cb(false);return}
+  var mine=store.mode==='academy'?store.outbox.filter(function(r){return r.name===me.name&&(r.cls||'')===me.cls}):store.outbox;
+  if(!mine.length){if(cb)cb(!store.outbox.length);return}
+  flushing=true;var batch=mine.slice(0,30);
+  apiPost({action:'result',tok:me&&me.tok,results:batch}).then(function(res){flushing=false;if(authLost(res)){if(cb)cb(false);return}
     if(res&&res.ok){var done={};res.saved.forEach(function(c){done[c]=1});store.outbox=store.outbox.filter(function(r){return !done[r.code]});saveOutbox();if(store.outbox.length)return flush(cb)}
     if(cb)cb(!store.outbox.length)}).catch(function(){flushing=false;if(cb)cb(false)});
 }
-function loadRoster(cb){if(!API_URL){if(cb)cb();return}S.rosterLoading=true;
-  api({action:'roster'}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster;persist()}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
-function loadMine(u){if(!API_URL)return;api({action:'mine',cls:u.cls,name:u.name}).then(function(res){if(!res||!res.ok)return;
+function loadRoster(cb){if(!API_URL||!S.pw){if(cb)cb();return}S.rosterLoading=true;
+  apiPost({action:'roster',pw:S.pw}).then(function(res){S.rosterLoading=false;if(res&&res.ok){store.roster=res.roster}if(cb)cb()}).catch(function(){S.rosterLoading=false;if(cb)cb()})}
+function authLost(res){if(res&&res.error==='auth'&&S.user){S.user=null;S.loginMsg='Please sign in again.';render();return true}return false}
+function loadMine(u){if(!API_URL||!u.tok)return;apiPost({action:'mine',tok:u.tok}).then(function(res){if(authLost(res))return;if(!res||!res.ok)return;
   var P=store.users[u.key]||(store.users[u.key]={prog:{},wrong:{}});res.results=cleanRes(res.results);S.mine[u.key]=res.results;
   res.results.forEach(function(r){if(r.mode!=='day')return;var k=r.v+'-'+r.d,pr=P.prog[k]||{best:0,pass:false,tries:0};pr.best=Math.max(pr.best,r.pct);if(r.pass)pr.pass=true;P.prog[k]=pr});
   persist();if(S.user&&S.user.key===u.key&&(S.view==='home'||S.view==='vol'))render()}).catch(function(){})}
@@ -1052,8 +1162,8 @@ function vRank(){
   var h='<div class="panel"><span class="eyebrow">Weekly ranking</span><h1>'+esc(S.user?S.user.cls:'')+' · This Week</h1><p class="muted" style="margin:0">Points earned since Monday. A new race starts every Monday.</p></div><div id="rankBody" class="panel"><p class="muted" style="margin:0">Loading the ranking…</p></div>';
   app.innerHTML=h;
   if(!API_URL||!S.user)return;
-  fetch(API_URL+'?action=rank&cls='+encodeURIComponent(S.user.cls)+'&since='+weekStart()).then(function(r){return r.json()}).then(function(res){
-    var el=document.getElementById('rankBody');if(!el)return;
+  apiPost({action:'rank',tok:S.user.tok,since:weekStart()}).then(function(res){
+    if(authLost(res))return;var el=document.getElementById('rankBody');if(!el)return;
     if(!res||!res.ok||!res.rank){el.innerHTML='<p style="margin:0">The ranking could not load. Please ask your teacher to check the sheet script update.</p>';return}
     if(!res.rank.length){el.innerHTML='<p style="margin:0">No one has taken a test this week. Be the first!</p>';return}
     el.innerHTML='<div class="list">'+res.rank.map(function(x,i){var me=x.name===S.user.name;return '<div class="li rk'+(i<3?' top'+(i+1):'')+(me?' me':'')+'"><span class="rkn">'+(i+1)+'</span><span class="w">'+esc(x.name)+(me?' (me)':'')+'</span><span class="m">'+x.n+' tests</span><b class="xpn">'+x.xp.toLocaleString()+' XP</b></div>'}).join('')+'</div>';
@@ -1091,7 +1201,7 @@ function vHome(){
   function sv(){store.name=ni.value.trim();persist();document.getElementById('nameSave').textContent='Saved'}
   document.getElementById('nameSave').onclick=sv;ni.onchange=sv;
 }
-function logout(){S.user=null;S.pickCls=null;S.pickName=null;S.pickSeen=0;go('home')}
+function logout(){S.user=null;S.pickSeen=0;go('home')}
 function vPick(){
   var h='<div class="panel"><span class="eyebrow">Academy mode</span><h1>누구예요?</h1>';
   if(!store.roster.length){app.innerHTML=h+'<p style="margin:0">'+(S.rosterLoading?'반·학생 명단을 불러오는 중이에요…':'아직 반·학생 명단이 없어요. 선생님이 아래 "선생님" 화면에서 명단을 먼저 넣어 주세요.')+'</p></div>';return}
@@ -1311,7 +1421,7 @@ function vTeacher(){
     document.getElementById('pinF').onsubmit=function(e){e.preventDefault();
       if(!API_URL){if(pi.value===store.pin){S.tAuth=true;S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>';return}
       po.innerHTML='<span class="muted">확인하는 중이에요…</span>';
-      api({action:'results',pw:pi.value}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';render()}else po.innerHTML='<div class="fb no">비밀번호가 맞지 않아요.</div>'})
+      apiPost({action:'results',pw:pi.value,since:sinceStr()}).then(function(res){if(res&&res.ok){S.tAuth=true;S.pw=pi.value;S.remote=cleanRes(res.results);S.ttab='res';loadRoster(function(){render()})}else po.innerHTML='<div class="fb no">'+(res&&res.error==='locked'?'너무 많이 틀려서 '+(res.wait||10)+'분 동안 막혔어요.':'비밀번호가 맞지 않아요.')+'</div>'})
       .catch(function(){po.innerHTML='<div class="fb no">서버에 연결하지 못했어요. 인터넷 연결을 확인하세요.</div>'})};
     return;
   }
@@ -1360,7 +1470,7 @@ function ttRes(tb){
   var all=[RES_HEAD].concat(rows.map(resRow));
   document.getElementById('xCsv').onclick=function(){dl('보카토리_시험결과_'+fileStamp()+'.csv',toCSV(all))};
   document.getElementById('xCopy').onclick=function(){copyText(toTSV(all),this)};
-  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';api({action:'results',pw:S.pw}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
+  var xr=document.getElementById('xRef');if(xr)xr.onclick=function(){xr.textContent='불러오는 중…';apiPost({action:'results',pw:S.pw,since:sinceStr()}).then(function(res){if(res&&res.ok)S.remote=cleanRes(res.results);ttRes(tb)}).catch(function(){xr.textContent='연결 실패'})};
   if(!API_URL)document.getElementById('xDel').onclick=function(){document.getElementById('delRow').innerHTML='<span style="color:var(--bad);font-weight:700">정말 지울까요? 되돌릴 수 없어요.</span><button class="btn small" style="background:var(--bad)" type="button" id="xDel2">지우기</button><button class="btn small ghost" type="button" id="xDelNo">취소</button>';
     document.getElementById('xDel2').onclick=function(){store.hist=[];persist();ttRes(tb)};document.getElementById('xDelNo').onclick=function(){ttRes(tb)}};
 }
@@ -1378,16 +1488,17 @@ function ttSum(tb){
   document.getElementById('sCopy').onclick=function(){copyText(toTSV(all),this)};
 }
 function ttRos(tb){
-  var txt=store.roster.map(function(r){return r.c+': '+r.n.join(', ')}).join('\n');
-  tb.innerHTML='<div class="panel"><h2>반·학생 명단</h2><p class="muted" style="margin:0">한 줄에 한 반씩, "반 이름: 학생, 학생" 형태로 넣으세요. 학생은 시험 전에 자기 반과 이름을 골라요.</p>'+
+  var txt=store.roster.map(function(r){return r.c+': '+r.n.map(function(n,i){return n+(r.p&&r.p[i]?' '+r.p[i]:'')}).join(', ')}).join('\n');
+  tb.innerHTML='<div class="panel"><h2>반·학생 명단</h2><p class="muted" style="margin:0">한 줄에 한 반씩 "반 이름: 학생 비밀번호, 학생 비밀번호" 형태로 넣으세요. 학생은 닉네임(이름)과 4자리 비밀번호로 로그인해요. 비밀번호를 비워 두면 저장할 때 자동으로 만들어 줘요. 학생 이름은 서로 달라야 로그인할 수 있어요.</p>'+
   '<textarea id="rosIn" rows="10" style="font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px;width:100%" placeholder="중1 A반: 김민준, 이서연, 박지호&#10;초6 B반: 최유나, 정하준">'+esc(txt)+'</textarea>'+
-  '<div class="row"><button class="btn" type="button" id="rosSave">명단 저장</button><span id="rosOut" class="muted"></span></div></div>';
+  '<div class="row"><button class="btn" type="button" id="rosSave">명단 저장</button><button class="btn ghost" type="button" id="rosReload">다시 불러오기</button><span id="rosOut" class="muted"></span></div></div>';
+  document.getElementById('rosReload').onclick=function(){loadRoster(function(){ttRos(tb)})};
   document.getElementById('rosSave').onclick=function(){
     var out=[];document.getElementById('rosIn').value.split('\n').forEach(function(line){var i=line.indexOf(':');if(i<0)i=line.indexOf('：');if(i<0)return;
-      var c=line.slice(0,i).trim(),n=line.slice(i+1).split(/[,，、]/).map(function(x){return x.trim()}).filter(Boolean);if(c&&n.length)out.push({c:c,n:n})});
-    store.roster=out;persist();var ro=document.getElementById('rosOut'),msg=out.length+'개 반, '+out.reduce(function(a,r){return a+r.n.length},0)+'명 저장했어요.';
+      var c=line.slice(0,i).trim(),n=[],pw=[];line.slice(i+1).split(/[,，、]/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){var m=/^(.*\S)\s+(\d{4})$/.exec(x);if(m){n.push(m[1]);pw.push(m[2])}else{n.push(x);pw.push('')}});if(c&&n.length)out.push({c:c,n:n,p:pw})});
+    store.roster=out;var ro=document.getElementById('rosOut'),msg=out.length+'개 반, '+out.reduce(function(a,r){return a+r.n.length},0)+'명 저장했어요.';
     if(!API_URL){ro.textContent=msg;return}
-    ro.textContent='학원 서버에 저장하는 중…';apiPost({action:'saveRoster',pw:S.pw,roster:out}).then(function(res){ro.textContent=res&&res.ok?msg+' 모든 기기에 적용돼요.':'저장하지 못했어요. 다시 시도해 주세요.'}).catch(function(){ro.textContent='서버에 연결하지 못했어요.'})
+    ro.textContent='학원 서버에 저장하는 중…';apiPost({action:'saveRoster',pw:S.pw,roster:out}).then(function(res){ro.textContent=res&&res.ok?msg+' 모든 기기에 적용돼요. 비밀번호를 새로 만든 학생은 아래 "다시 불러오기"로 확인하세요.':'저장하지 못했어요. 다시 시도해 주세요.';if(res&&res.ok){loadRoster(function(){var ta=document.getElementById('rosIn');if(ta)ta.value=store.roster.map(function(r){return r.c+': '+r.n.map(function(n,i){return n+(r.p&&r.p[i]?' '+r.p[i]:'')}).join(', ')}).join('\n')})}}).catch(function(){ro.textContent='서버에 연결하지 못했어요.'})
   };
 }
 function ttSet(tb){
@@ -1478,7 +1589,7 @@ function award(id){var u=UB();if(u.badges.indexOf(id)>=0)return;u.badges.push(id
 function renderBrand(){
   var name=ACADEMY.name||'',logos=ACADEMY.logos||[];
   $('#brandLogos').innerHTML=logos.map(function(l,i){return (i?'<i class="sep"></i>':'')+'<img src="'+esc(l.src)+'" alt="'+esc(l.alt||'logo')+'" class="lg">'}).join('');
-  var n=$('#brandName');n.textContent=name;$('#brandBar').setAttribute('aria-label',name);
+  var n=$('#brandName');if(n)n.textContent=name;$('#brandBar').setAttribute('aria-label',name||'HR Edu n Tech');
 }
 function renderTop(extraXP){
   var on=!(store.mode==='academy'&&!S.user);
@@ -1506,7 +1617,11 @@ function render(){
   if(!DATA)return;
   var f={home:vHome,vol:vVol,day:vDay,quiz:vQuiz,result:vResult,wrong:vWrong,hist:vHist,teacher:vTeacher,range:vRange,badges:vBadges,rank:vRank,test:vTest}[S.view];
   if(store.mode==='academy'&&!S.user&&['vol','day','quiz','result','wrong','hist','range','badges','rank','test'].indexOf(S.view)>=0){S.view='home';f=vHome}
-  f();renderTop();try{if(S.view==='quiz'&&S.quiz&&S.quiz.paper)AUDIO.stop();else AUDIO.play(BGM[S.view]||'home')}catch(e){}
+  document.body.classList.remove('in-login');
+  document.body.classList.toggle('focus',S.view==='quiz'&&!(S.quiz&&S.quiz.paper));
+  document.body.classList.toggle('homev',S.view==='home'&&!document.body.classList.contains('in-login'));
+  var PP=!!(S.view==='quiz'&&S.quiz&&S.quiz.paper);
+  f();document.body.dataset.fit=(!PP&&(S.view==='quiz'||S.view==='home'||document.body.classList.contains('in-login')))?'1':'';fitSoon();renderTop();try{if(PP)AUDIO.stop();else AUDIO.play(BGM[S.view]||'home')}catch(e){}
   if(S.view!=='quiz')window.scrollTo(0,0);
 }
 
@@ -1576,18 +1691,36 @@ function vHome(){
   $('#nameSave').onclick=sv;ni.onchange=sv;
 }
 function vPick(){
-  var h='<div class="panel"><div class="haru-hero"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><img class="haru-img breathe" src="'+HARU.wave+'" alt="Haru waving"><i class="ground-shadow"></i></div></div></div>';
-  if(!store.roster.length){app.innerHTML=h;typeIn($('#pickBubble'),S.rosterLoading?'Loading your class list…':'There is no class list yet. Please ask your teacher to add one!');return}
-  var r=S.pickCls?store.roster[S.pickCls-1]:null,ready=!!(r&&S.pickName!=null&&r.n[S.pickName]!=null);
-  h+='<div class="panel loginbox"><span class="eyebrow">Sign in</span><h2>Who is learning today?</h2><label class="muted">1 · My class</label><div class="pickgrid">'+store.roster.map(function(c,i){return '<button type="button" data-pc="'+i+'"'+(S.pickCls===i+1?' class="on"':'')+'>'+esc(c.c)+'<br><small>'+c.n.length+' students</small></button>'}).join('')+'</div>';
-  if(r)h+='<label class="muted">2 · My name</label><div class="pickgrid">'+r.n.map(function(n,i){return '<button type="button" data-pn="'+i+'"'+(S.pickName===i?' class="on"':'')+'>'+esc(n)+'</button>'}).join('')+'</div>';
-  h+='<div class="row" style="justify-content:center"><button class="btn primary" type="button" id="pickGo"'+(ready?'':' disabled')+'>▶ Start</button></div></div>';
+  document.body.classList.add('in-login');document.body.classList.remove('homev');
+  var h='<div class="panel" id="loginBox"><div class="login-haru"><div class="bubble down" data-who="Haru" id="pickBubble"></div><div class="haru-stand"><i class="haru-anim" role="img" aria-label="Haru waving"></i><i class="ground-shadow"></i></div></div>'+
+  '<form class="login-form" id="loginForm" autocomplete="off"><label class="login-h" for="loginName">닉네임과 비밀번호 쓰고 학습 시작!</label>'+
+  '<div class="login-row"><input id="loginName" class="field" placeholder="닉네임" maxlength="20" name="voca-nick" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="닉네임">'+
+  '<input id="loginPin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" name="voca-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="비밀번호 4자리">'+
+  '<button class="btn primary" type="submit">Let\'s Go ▶</button></div><div class="login-msg" id="loginMsg" role="status"></div></form></div>';
   app.innerHTML=h;
-  var msg=!r?'Hi! I\'m <b>Haru</b>. First, pick your class!':(!ready?'<b>'+esc(r.c)+'</b>! Now tap your name.':'Nice to meet you, <b>'+esc(r.n[S.pickName])+'</b>! Tap Start!');
-  if(S.pickSeen){$('#pickBubble').innerHTML=msg}else{S.pickSeen=1;typeIn($('#pickBubble'),msg)}
-  $$('[data-pc]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickCls=+b.dataset.pc+1;S.pickName=null;render()}});
-  $$('[data-pn]').forEach(function(b){b.onclick=function(){sfx('pop');S.pickName=+b.dataset.pn;render()}});
-  var pg=$('#pickGo');if(pg)pg.onclick=function(){if(!ready)return;sfx('start');var n=r.n[S.pickName];S.user={key:r.c+'|'+n,cls:r.c,name:n};S.pickName=null;S.pickSeen=0;loadMine(S.user);go('home')};
+  var m0=S.loginMsg||'';S.loginMsg='';
+  if(S.pickSeen){$('#pickBubble').innerHTML='Hi! I\'m Haru 👋<br>Type your nickname and password!'}else{S.pickSeen=1;typeIn($('#pickBubble'),'Hi! I\'m Haru 👋<br>Type your nickname and password!')}
+  var pp=$('#loginPin');if(pp&&!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc')))pp.type='password';
+  var nm=$('#loginName'),msg=$('#loginMsg');if(m0)msg.textContent=m0;
+  if(!matchMedia('(pointer: coarse)').matches)nm.focus();
+  function bad(t){sfx('wrong');msg.textContent=t;msg.classList.add('bad');pp.classList.add('nope');setTimeout(function(){pp.classList.remove('nope');msg.classList.remove('bad')},600);pp.value='';try{pp.focus()}catch(e){}busy=false}
+  var busy=false;
+  $('#loginForm').onsubmit=function(e){e.preventDefault();if(busy)return;
+    var name=nm.value.trim().replace(/\s+/g,' '),pin=pp.value.replace(/\D/g,'');
+    if(!name){msg.textContent='닉네임을 써 주세요.';return}
+    if(pin.length!==4){msg.textContent='비밀번호 4자리 숫자를 써 주세요.';return}
+    if(!API_URL){msg.textContent='학원 기록 서버가 아직 연결되지 않았어요. 선생님께 말해 주세요.';return}
+    busy=true;msg.textContent='확인하는 중이에요…';msg.classList.remove('bad');
+    apiPost({auth:{name:name,pin:pin}}).then(function(res){
+      if(res&&res.ok&&res.tok){sfx('start');S.user={key:res.cls+'|'+res.name,cls:res.cls,name:res.name,tok:res.tok};S.pickSeen=0;busy=false;loadMine(S.user);flush();go('home');return}
+      var er=res&&res.error;
+      if(er==='locked')return bad('여러 번 틀려서 '+(res.wait||10)+'분 동안 막혔어요. 잠시 뒤에 다시 해 주세요.');
+      if(er==='nopin')return bad('아직 비밀번호가 없어요. 선생님께 말해 주세요.');
+      if(er==='bad'||er==='login')return bad('닉네임이나 비밀번호가 맞지 않아요'+(res.left?' ('+res.left+'번 남았어요)':''));
+      if(er==='unknown action')return bad('학원 기록 서버가 아직 예전 버전이에요. 선생님께 말해 주세요.');
+      bad('연결이 잘 안 돼요. 잠시 뒤에 다시 해 주세요.');
+    }).catch(function(){bad('인터넷 연결을 확인해 주세요.')});
+  };
 }
 
 /* ---- quiz ---- */
@@ -1871,7 +2004,27 @@ document.getElementById('lnkHist').onclick=function(){go('hist')};
 document.getElementById('lnkTeacher').onclick=function(){go('teacher')};
 applyAudio();
 
-function boot(d){DATA=d;render();if(API_URL){if(store.mode==='academy')loadRoster(function(){if(S.view==='home')render()});flush();setInterval(flush,60000)}}
+
+/* fit the page into one screen on PCs/tablets in landscape: fill the window width and scale to the window height */
+var FIT={el:document.querySelector('.wrap'),z:1,t:0};
+function fitScreen(){
+  var el=FIT.el;if(!el)return;var root=document.documentElement.style;
+  if(innerWidth<900||innerWidth<innerHeight||document.body.dataset.fit!=='1'){if(FIT.z!==1){FIT.z=1;el.style.zoom=''}el.style.maxWidth='';root.removeProperty('--fitvh');return}
+  var widthFor=function(z){return Math.round(Math.min(2800,(innerWidth-12)/z))+'px'};
+  var want=function(z){el.style.maxWidth=widthFor(z);var natural=el.getBoundingClientRect().height/FIT.z+10;return Math.max(.5,Math.floor(Math.min(1.25,innerHeight/natural)*100)/100)};
+  document.body.classList.add('fitmeasure');
+  var z=FIT.z,tried=[z];
+  for(var i=0;i<6;i++){var n=want(z);if(Math.abs(n-z)<.02)break;if(tried.some(function(t){return Math.abs(t-n)<.005})){z=Math.min(z,n);break}tried.push(n);z=n}
+  document.body.classList.remove('fitmeasure');
+  if(Math.abs(z-FIT.z)>=.02){FIT.z=z;el.style.zoom=z===1?'':String(z)}
+  el.style.maxWidth=widthFor(FIT.z);
+  root.setProperty('--fitvh',Math.round(innerHeight/FIT.z)+'px');
+}
+function fitSoon(){clearTimeout(FIT.t);FIT.t=setTimeout(fitScreen,60)}
+addEventListener('resize',fitSoon);
+if(window.ResizeObserver&&FIT.el)new ResizeObserver(fitSoon).observe(FIT.el.querySelector('.sheet')||FIT.el);
+setInterval(fitScreen,1200);
+function boot(d){DATA=d;render();if(API_URL){flush();setInterval(flush,60000)}}
 if(window.VOCA_DATA)boot(window.VOCA_DATA);
 else fetch('data.json').then(function(r){return r.json()}).then(boot).catch(function(){app.innerHTML='<div class="panel"><p>Could not load the words. Please refresh the page.</p></div>'});
 })();
